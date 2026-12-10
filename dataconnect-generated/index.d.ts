@@ -59,6 +59,11 @@ export interface Chatroom_Key {
   __typename?: 'Chatroom_Key';
 }
 
+export interface CityGlobalStat_Key {
+  label: string;
+  __typename?: 'CityGlobalStat_Key';
+}
+
 export interface City_Key {
   geonameid: Int64String;
   __typename?: 'City_Key';
@@ -368,6 +373,40 @@ export interface GetChatroomMessagesVariables {
   beforeId?: UUIDString | null;
 }
 
+export interface GetCityGlobalStatData {
+  cityGlobalStat?: {
+    label: string;
+    value: Int64String;
+    subtext?: string | null;
+  } & CityGlobalStat_Key;
+}
+
+export interface GetCityGlobalStatVariables {
+  label: string;
+}
+
+export interface GetCityGlobalStatsData {
+  cityGlobalStats: ({
+    label: string;
+    value: Int64String;
+    subtext?: string | null;
+    updatedAt?: TimestampString | null;
+  } & CityGlobalStat_Key)[];
+}
+
+export interface GetCityStatChatroomData {
+  chatroom?: {
+    isPublic: boolean;
+    city?: {
+      name: string;
+    };
+  };
+}
+
+export interface GetCityStatChatroomVariables {
+  id: UUIDString;
+}
+
 export interface GetFriendWithData {
   friendWith?: {
     userId: UUIDString;
@@ -396,27 +435,6 @@ export interface GetFriendWithData {
 export interface GetFriendWithVariables {
   userId: UUIDString;
   friendWithUserId: UUIDString;
-}
-
-export interface GetGlobalStatData {
-  globalStat?: {
-    label: string;
-    value: Int64String;
-    subtext?: string | null;
-  } & GlobalStat_Key;
-}
-
-export interface GetGlobalStatVariables {
-  label: string;
-}
-
-export interface GetGlobalStatsData {
-  globalStats: ({
-    label: string;
-    value: Int64String;
-    subtext?: string | null;
-    updatedAt?: TimestampString | null;
-  } & GlobalStat_Key)[];
 }
 
 export interface GetPlayroomSessionByPlayroomSessionIdData {
@@ -454,11 +472,6 @@ export interface GetUserData {
 
 export interface GetUserVariables {
   id: UUIDString;
-}
-
-export interface GlobalStat_Key {
-  label: string;
-  __typename?: 'GlobalStat_Key';
 }
 
 export interface HeartbeatChatroomSessionData {
@@ -1034,6 +1047,16 @@ export interface UpsertChatroomStatVariables {
   subtext?: string | null;
 }
 
+export interface UpsertCityGlobalStatData {
+  cityGlobalStat_upsert: CityGlobalStat_Key;
+}
+
+export interface UpsertCityGlobalStatVariables {
+  label: string;
+  value: Int64String;
+  subtext?: string | null;
+}
+
 export interface UpsertFriendWithData {
   friendWith_upsert: FriendWith_Key;
 }
@@ -1045,16 +1068,6 @@ export interface UpsertFriendWithVariables {
   requestSentAt?: TimestampString | null;
   requestAccepted: boolean;
   requestAcceptedAt?: TimestampString | null;
-}
-
-export interface UpsertGlobalStatData {
-  globalStat_upsert: GlobalStat_Key;
-}
-
-export interface UpsertGlobalStatVariables {
-  label: string;
-  value: Int64String;
-  subtext?: string | null;
 }
 
 export interface UserChatroomSession_Key {
@@ -1307,17 +1320,17 @@ export const updateStatValueRef: UpdateStatValueRef;
 export function updateStatValue(vars: UpdateStatValueVariables): MutationPromise<UpdateStatValueData, UpdateStatValueVariables>;
 export function updateStatValue(dc: DataConnect, vars: UpdateStatValueVariables): MutationPromise<UpdateStatValueData, UpdateStatValueVariables>;
 
-interface UpsertGlobalStatRef {
+interface UpsertCityGlobalStatRef {
   /* Allow users to create refs without passing in DataConnect */
-  (vars: UpsertGlobalStatVariables): MutationRef<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+  (vars: UpsertCityGlobalStatVariables): MutationRef<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: UpsertGlobalStatVariables): MutationRef<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+  (dc: DataConnect, vars: UpsertCityGlobalStatVariables): MutationRef<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
   operationName: string;
 }
-export const upsertGlobalStatRef: UpsertGlobalStatRef;
+export const upsertCityGlobalStatRef: UpsertCityGlobalStatRef;
 
-export function upsertGlobalStat(vars: UpsertGlobalStatVariables): MutationPromise<UpsertGlobalStatData, UpsertGlobalStatVariables>;
-export function upsertGlobalStat(dc: DataConnect, vars: UpsertGlobalStatVariables): MutationPromise<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+export function upsertCityGlobalStat(vars: UpsertCityGlobalStatVariables): MutationPromise<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
+export function upsertCityGlobalStat(dc: DataConnect, vars: UpsertCityGlobalStatVariables): MutationPromise<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 
 interface OpenChatroomSessionRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1775,29 +1788,41 @@ export const listMyChatroomsRef: ListMyChatroomsRef;
 export function listMyChatrooms(vars: ListMyChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListMyChatroomsData, ListMyChatroomsVariables>;
 export function listMyChatrooms(dc: DataConnect, vars: ListMyChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListMyChatroomsData, ListMyChatroomsVariables>;
 
-interface GetGlobalStatsRef {
+interface GetCityGlobalStatsRef {
   /* Allow users to create refs without passing in DataConnect */
-  (): QueryRef<GetGlobalStatsData, undefined>;
+  (): QueryRef<GetCityGlobalStatsData, undefined>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect): QueryRef<GetGlobalStatsData, undefined>;
+  (dc: DataConnect): QueryRef<GetCityGlobalStatsData, undefined>;
   operationName: string;
 }
-export const getGlobalStatsRef: GetGlobalStatsRef;
+export const getCityGlobalStatsRef: GetCityGlobalStatsRef;
 
-export function getGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatsData, undefined>;
-export function getGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatsData, undefined>;
+export function getCityGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatsData, undefined>;
+export function getCityGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatsData, undefined>;
 
-interface GetGlobalStatRef {
+interface GetCityGlobalStatRef {
   /* Allow users to create refs without passing in DataConnect */
-  (vars: GetGlobalStatVariables): QueryRef<GetGlobalStatData, GetGlobalStatVariables>;
+  (vars: GetCityGlobalStatVariables): QueryRef<GetCityGlobalStatData, GetCityGlobalStatVariables>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: GetGlobalStatVariables): QueryRef<GetGlobalStatData, GetGlobalStatVariables>;
+  (dc: DataConnect, vars: GetCityGlobalStatVariables): QueryRef<GetCityGlobalStatData, GetCityGlobalStatVariables>;
   operationName: string;
 }
-export const getGlobalStatRef: GetGlobalStatRef;
+export const getCityGlobalStatRef: GetCityGlobalStatRef;
 
-export function getGlobalStat(vars: GetGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatData, GetGlobalStatVariables>;
-export function getGlobalStat(dc: DataConnect, vars: GetGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatData, GetGlobalStatVariables>;
+export function getCityGlobalStat(vars: GetCityGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatData, GetCityGlobalStatVariables>;
+export function getCityGlobalStat(dc: DataConnect, vars: GetCityGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatData, GetCityGlobalStatVariables>;
+
+interface GetCityStatChatroomRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetCityStatChatroomVariables): QueryRef<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetCityStatChatroomVariables): QueryRef<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+  operationName: string;
+}
+export const getCityStatChatroomRef: GetCityStatChatroomRef;
+
+export function getCityStatChatroom(vars: GetCityStatChatroomVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+export function getCityStatChatroom(dc: DataConnect, vars: GetCityStatChatroomVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityStatChatroomData, GetCityStatChatroomVariables>;
 
 interface ListActiveSessionsByUserRef {
   /* Allow users to create refs without passing in DataConnect */

@@ -23,8 +23,9 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListPendingFriendRequestsReceived*](#listpendingfriendrequestsreceived)
   - [*ListAcceptedFriendConnections*](#listacceptedfriendconnections)
   - [*ListMyChatrooms*](#listmychatrooms)
-  - [*GetGlobalStats*](#getglobalstats)
-  - [*GetGlobalStat*](#getglobalstat)
+  - [*GetCityGlobalStats*](#getcityglobalstats)
+  - [*GetCityGlobalStat*](#getcityglobalstat)
+  - [*GetCityStatChatroom*](#getcitystatchatroom)
   - [*ListActiveSessionsByUser*](#listactivesessionsbyuser)
   - [*ListActiveSessionsGlobal*](#listactivesessionsglobal)
   - [*ListRecentVisitedChatrooms*](#listrecentvisitedchatrooms)
@@ -65,7 +66,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*UpdateCityName*](#updatecityname)
   - [*DeleteChatroomStat*](#deletechatroomstat)
   - [*UpdateStatValue*](#updatestatvalue)
-  - [*UpsertGlobalStat*](#upsertglobalstat)
+  - [*UpsertCityGlobalStat*](#upsertcityglobalstat)
   - [*OpenChatroomSession*](#openchatroomsession)
   - [*CloseChatroomSession*](#closechatroomsession)
   - [*HeartbeatChatroomSession*](#heartbeatchatroomsession)
@@ -1744,212 +1745,326 @@ executeQuery(ref).then((response) => {
 });
 ```
 
-## GetGlobalStats
-You can execute the `GetGlobalStats` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+## GetCityGlobalStats
+You can execute the `GetCityGlobalStats` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
-getGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatsData, undefined>;
+getCityGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatsData, undefined>;
 
-interface GetGlobalStatsRef {
+interface GetCityGlobalStatsRef {
   ...
   /* Allow users to create refs without passing in DataConnect */
-  (): QueryRef<GetGlobalStatsData, undefined>;
+  (): QueryRef<GetCityGlobalStatsData, undefined>;
 }
-export const getGlobalStatsRef: GetGlobalStatsRef;
+export const getCityGlobalStatsRef: GetCityGlobalStatsRef;
 ```
 You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
 ```typescript
-getGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatsData, undefined>;
+getCityGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatsData, undefined>;
 
-interface GetGlobalStatsRef {
+interface GetCityGlobalStatsRef {
   ...
-  (dc: DataConnect): QueryRef<GetGlobalStatsData, undefined>;
+  (dc: DataConnect): QueryRef<GetCityGlobalStatsData, undefined>;
 }
-export const getGlobalStatsRef: GetGlobalStatsRef;
+export const getCityGlobalStatsRef: GetCityGlobalStatsRef;
 ```
 
-If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getGlobalStatsRef:
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getCityGlobalStatsRef:
 ```typescript
-const name = getGlobalStatsRef.operationName;
+const name = getCityGlobalStatsRef.operationName;
 console.log(name);
 ```
 
 ### Variables
-The `GetGlobalStats` query has no variables.
+The `GetCityGlobalStats` query has no variables.
 ### Return Type
-Recall that executing the `GetGlobalStats` query returns a `QueryPromise` that resolves to an object with a `data` property.
+Recall that executing the `GetCityGlobalStats` query returns a `QueryPromise` that resolves to an object with a `data` property.
 
-The `data` property is an object of type `GetGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `data` property is an object of type `GetCityGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
-export interface GetGlobalStatsData {
-  globalStats: ({
+export interface GetCityGlobalStatsData {
+  cityGlobalStats: ({
     label: string;
     value: Int64String;
     subtext?: string | null;
     updatedAt?: TimestampString | null;
-  } & GlobalStat_Key)[];
+  } & CityGlobalStat_Key)[];
 }
 ```
-### Using `GetGlobalStats`'s action shortcut function
+### Using `GetCityGlobalStats`'s action shortcut function
 
 ```typescript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, getGlobalStats } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, getCityGlobalStats } from '@kismoportal-dataconnect/generated';
 
 
-// Call the `getGlobalStats()` function to execute the query.
+// Call the `getCityGlobalStats()` function to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
-const { data } = await getGlobalStats();
+const { data } = await getCityGlobalStats();
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
-const { data } = await getGlobalStats(dataConnect);
+const { data } = await getCityGlobalStats(dataConnect);
 
-console.log(data.globalStats);
+console.log(data.cityGlobalStats);
 
 // Or, you can use the `Promise` API.
-getGlobalStats().then((response) => {
+getCityGlobalStats().then((response) => {
   const data = response.data;
-  console.log(data.globalStats);
+  console.log(data.cityGlobalStats);
 });
 ```
 
-### Using `GetGlobalStats`'s `QueryRef` function
+### Using `GetCityGlobalStats`'s `QueryRef` function
 
 ```typescript
 import { getDataConnect, executeQuery } from 'firebase/data-connect';
-import { connectorConfig, getGlobalStatsRef } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, getCityGlobalStatsRef } from '@kismoportal-dataconnect/generated';
 
 
-// Call the `getGlobalStatsRef()` function to get a reference to the query.
-const ref = getGlobalStatsRef();
+// Call the `getCityGlobalStatsRef()` function to get a reference to the query.
+const ref = getCityGlobalStatsRef();
 
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
-const ref = getGlobalStatsRef(dataConnect);
+const ref = getCityGlobalStatsRef(dataConnect);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await executeQuery(ref);
 
-console.log(data.globalStats);
+console.log(data.cityGlobalStats);
 
 // Or, you can use the `Promise` API.
 executeQuery(ref).then((response) => {
   const data = response.data;
-  console.log(data.globalStats);
+  console.log(data.cityGlobalStats);
 });
 ```
 
-## GetGlobalStat
-You can execute the `GetGlobalStat` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+## GetCityGlobalStat
+You can execute the `GetCityGlobalStat` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
-getGlobalStat(vars: GetGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatData, GetGlobalStatVariables>;
+getCityGlobalStat(vars: GetCityGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 
-interface GetGlobalStatRef {
+interface GetCityGlobalStatRef {
   ...
   /* Allow users to create refs without passing in DataConnect */
-  (vars: GetGlobalStatVariables): QueryRef<GetGlobalStatData, GetGlobalStatVariables>;
+  (vars: GetCityGlobalStatVariables): QueryRef<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 }
-export const getGlobalStatRef: GetGlobalStatRef;
+export const getCityGlobalStatRef: GetCityGlobalStatRef;
 ```
 You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
 ```typescript
-getGlobalStat(dc: DataConnect, vars: GetGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetGlobalStatData, GetGlobalStatVariables>;
+getCityGlobalStat(dc: DataConnect, vars: GetCityGlobalStatVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 
-interface GetGlobalStatRef {
+interface GetCityGlobalStatRef {
   ...
-  (dc: DataConnect, vars: GetGlobalStatVariables): QueryRef<GetGlobalStatData, GetGlobalStatVariables>;
+  (dc: DataConnect, vars: GetCityGlobalStatVariables): QueryRef<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 }
-export const getGlobalStatRef: GetGlobalStatRef;
+export const getCityGlobalStatRef: GetCityGlobalStatRef;
 ```
 
-If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getGlobalStatRef:
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getCityGlobalStatRef:
 ```typescript
-const name = getGlobalStatRef.operationName;
+const name = getCityGlobalStatRef.operationName;
 console.log(name);
 ```
 
 ### Variables
-The `GetGlobalStat` query requires an argument of type `GetGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `GetCityGlobalStat` query requires an argument of type `GetCityGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 
 ```typescript
-export interface GetGlobalStatVariables {
+export interface GetCityGlobalStatVariables {
   label: string;
 }
 ```
 ### Return Type
-Recall that executing the `GetGlobalStat` query returns a `QueryPromise` that resolves to an object with a `data` property.
+Recall that executing the `GetCityGlobalStat` query returns a `QueryPromise` that resolves to an object with a `data` property.
 
-The `data` property is an object of type `GetGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `data` property is an object of type `GetCityGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
-export interface GetGlobalStatData {
-  globalStat?: {
+export interface GetCityGlobalStatData {
+  cityGlobalStat?: {
     label: string;
     value: Int64String;
     subtext?: string | null;
-  } & GlobalStat_Key;
+  } & CityGlobalStat_Key;
 }
 ```
-### Using `GetGlobalStat`'s action shortcut function
+### Using `GetCityGlobalStat`'s action shortcut function
 
 ```typescript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, getGlobalStat, GetGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, getCityGlobalStat, GetCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
 
-// The `GetGlobalStat` query requires an argument of type `GetGlobalStatVariables`:
-const getGlobalStatVars: GetGlobalStatVariables = {
+// The `GetCityGlobalStat` query requires an argument of type `GetCityGlobalStatVariables`:
+const getCityGlobalStatVars: GetCityGlobalStatVariables = {
   label: ..., 
 };
 
-// Call the `getGlobalStat()` function to execute the query.
+// Call the `getCityGlobalStat()` function to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
-const { data } = await getGlobalStat(getGlobalStatVars);
+const { data } = await getCityGlobalStat(getCityGlobalStatVars);
 // Variables can be defined inline as well.
-const { data } = await getGlobalStat({ label: ..., });
+const { data } = await getCityGlobalStat({ label: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
-const { data } = await getGlobalStat(dataConnect, getGlobalStatVars);
+const { data } = await getCityGlobalStat(dataConnect, getCityGlobalStatVars);
 
-console.log(data.globalStat);
+console.log(data.cityGlobalStat);
 
 // Or, you can use the `Promise` API.
-getGlobalStat(getGlobalStatVars).then((response) => {
+getCityGlobalStat(getCityGlobalStatVars).then((response) => {
   const data = response.data;
-  console.log(data.globalStat);
+  console.log(data.cityGlobalStat);
 });
 ```
 
-### Using `GetGlobalStat`'s `QueryRef` function
+### Using `GetCityGlobalStat`'s `QueryRef` function
 
 ```typescript
 import { getDataConnect, executeQuery } from 'firebase/data-connect';
-import { connectorConfig, getGlobalStatRef, GetGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, getCityGlobalStatRef, GetCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
 
-// The `GetGlobalStat` query requires an argument of type `GetGlobalStatVariables`:
-const getGlobalStatVars: GetGlobalStatVariables = {
+// The `GetCityGlobalStat` query requires an argument of type `GetCityGlobalStatVariables`:
+const getCityGlobalStatVars: GetCityGlobalStatVariables = {
   label: ..., 
 };
 
-// Call the `getGlobalStatRef()` function to get a reference to the query.
-const ref = getGlobalStatRef(getGlobalStatVars);
+// Call the `getCityGlobalStatRef()` function to get a reference to the query.
+const ref = getCityGlobalStatRef(getCityGlobalStatVars);
 // Variables can be defined inline as well.
-const ref = getGlobalStatRef({ label: ..., });
+const ref = getCityGlobalStatRef({ label: ..., });
 
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
-const ref = getGlobalStatRef(dataConnect, getGlobalStatVars);
+const ref = getCityGlobalStatRef(dataConnect, getCityGlobalStatVars);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await executeQuery(ref);
 
-console.log(data.globalStat);
+console.log(data.cityGlobalStat);
 
 // Or, you can use the `Promise` API.
 executeQuery(ref).then((response) => {
   const data = response.data;
-  console.log(data.globalStat);
+  console.log(data.cityGlobalStat);
+});
+```
+
+## GetCityStatChatroom
+You can execute the `GetCityStatChatroom` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getCityStatChatroom(vars: GetCityStatChatroomVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+
+interface GetCityStatChatroomRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetCityStatChatroomVariables): QueryRef<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+}
+export const getCityStatChatroomRef: GetCityStatChatroomRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getCityStatChatroom(dc: DataConnect, vars: GetCityStatChatroomVariables, options?: ExecuteQueryOptions): QueryPromise<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+
+interface GetCityStatChatroomRef {
+  ...
+  (dc: DataConnect, vars: GetCityStatChatroomVariables): QueryRef<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+}
+export const getCityStatChatroomRef: GetCityStatChatroomRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getCityStatChatroomRef:
+```typescript
+const name = getCityStatChatroomRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetCityStatChatroom` query requires an argument of type `GetCityStatChatroomVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetCityStatChatroomVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `GetCityStatChatroom` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetCityStatChatroomData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetCityStatChatroomData {
+  chatroom?: {
+    isPublic: boolean;
+    city?: {
+      name: string;
+    };
+  };
+}
+```
+### Using `GetCityStatChatroom`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getCityStatChatroom, GetCityStatChatroomVariables } from '@kismoportal-dataconnect/generated';
+
+// The `GetCityStatChatroom` query requires an argument of type `GetCityStatChatroomVariables`:
+const getCityStatChatroomVars: GetCityStatChatroomVariables = {
+  id: ..., 
+};
+
+// Call the `getCityStatChatroom()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getCityStatChatroom(getCityStatChatroomVars);
+// Variables can be defined inline as well.
+const { data } = await getCityStatChatroom({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getCityStatChatroom(dataConnect, getCityStatChatroomVars);
+
+console.log(data.chatroom);
+
+// Or, you can use the `Promise` API.
+getCityStatChatroom(getCityStatChatroomVars).then((response) => {
+  const data = response.data;
+  console.log(data.chatroom);
+});
+```
+
+### Using `GetCityStatChatroom`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getCityStatChatroomRef, GetCityStatChatroomVariables } from '@kismoportal-dataconnect/generated';
+
+// The `GetCityStatChatroom` query requires an argument of type `GetCityStatChatroomVariables`:
+const getCityStatChatroomVars: GetCityStatChatroomVariables = {
+  id: ..., 
+};
+
+// Call the `getCityStatChatroomRef()` function to get a reference to the query.
+const ref = getCityStatChatroomRef(getCityStatChatroomVars);
+// Variables can be defined inline as well.
+const ref = getCityStatChatroomRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getCityStatChatroomRef(dataConnect, getCityStatChatroomVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.chatroom);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.chatroom);
 });
 ```
 
@@ -6472,118 +6587,118 @@ executeMutation(ref).then((response) => {
 });
 ```
 
-## UpsertGlobalStat
-You can execute the `UpsertGlobalStat` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+## UpsertCityGlobalStat
+You can execute the `UpsertCityGlobalStat` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
-upsertGlobalStat(vars: UpsertGlobalStatVariables): MutationPromise<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+upsertCityGlobalStat(vars: UpsertCityGlobalStatVariables): MutationPromise<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 
-interface UpsertGlobalStatRef {
+interface UpsertCityGlobalStatRef {
   ...
   /* Allow users to create refs without passing in DataConnect */
-  (vars: UpsertGlobalStatVariables): MutationRef<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+  (vars: UpsertCityGlobalStatVariables): MutationRef<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 }
-export const upsertGlobalStatRef: UpsertGlobalStatRef;
+export const upsertCityGlobalStatRef: UpsertCityGlobalStatRef;
 ```
 You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
 ```typescript
-upsertGlobalStat(dc: DataConnect, vars: UpsertGlobalStatVariables): MutationPromise<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+upsertCityGlobalStat(dc: DataConnect, vars: UpsertCityGlobalStatVariables): MutationPromise<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 
-interface UpsertGlobalStatRef {
+interface UpsertCityGlobalStatRef {
   ...
-  (dc: DataConnect, vars: UpsertGlobalStatVariables): MutationRef<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+  (dc: DataConnect, vars: UpsertCityGlobalStatVariables): MutationRef<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 }
-export const upsertGlobalStatRef: UpsertGlobalStatRef;
+export const upsertCityGlobalStatRef: UpsertCityGlobalStatRef;
 ```
 
-If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the upsertGlobalStatRef:
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the upsertCityGlobalStatRef:
 ```typescript
-const name = upsertGlobalStatRef.operationName;
+const name = upsertCityGlobalStatRef.operationName;
 console.log(name);
 ```
 
 ### Variables
-The `UpsertGlobalStat` mutation requires an argument of type `UpsertGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `UpsertCityGlobalStat` mutation requires an argument of type `UpsertCityGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 
 ```typescript
-export interface UpsertGlobalStatVariables {
+export interface UpsertCityGlobalStatVariables {
   label: string;
   value: Int64String;
   subtext?: string | null;
 }
 ```
 ### Return Type
-Recall that executing the `UpsertGlobalStat` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+Recall that executing the `UpsertCityGlobalStat` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
 
-The `data` property is an object of type `UpsertGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `data` property is an object of type `UpsertCityGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
-export interface UpsertGlobalStatData {
-  globalStat_upsert: GlobalStat_Key;
+export interface UpsertCityGlobalStatData {
+  cityGlobalStat_upsert: CityGlobalStat_Key;
 }
 ```
-### Using `UpsertGlobalStat`'s action shortcut function
+### Using `UpsertCityGlobalStat`'s action shortcut function
 
 ```typescript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, upsertGlobalStat, UpsertGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, upsertCityGlobalStat, UpsertCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
 
-// The `UpsertGlobalStat` mutation requires an argument of type `UpsertGlobalStatVariables`:
-const upsertGlobalStatVars: UpsertGlobalStatVariables = {
+// The `UpsertCityGlobalStat` mutation requires an argument of type `UpsertCityGlobalStatVariables`:
+const upsertCityGlobalStatVars: UpsertCityGlobalStatVariables = {
   label: ..., 
   value: ..., 
   subtext: ..., // optional
 };
 
-// Call the `upsertGlobalStat()` function to execute the mutation.
+// Call the `upsertCityGlobalStat()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
-const { data } = await upsertGlobalStat(upsertGlobalStatVars);
+const { data } = await upsertCityGlobalStat(upsertCityGlobalStatVars);
 // Variables can be defined inline as well.
-const { data } = await upsertGlobalStat({ label: ..., value: ..., subtext: ..., });
+const { data } = await upsertCityGlobalStat({ label: ..., value: ..., subtext: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
-const { data } = await upsertGlobalStat(dataConnect, upsertGlobalStatVars);
+const { data } = await upsertCityGlobalStat(dataConnect, upsertCityGlobalStatVars);
 
-console.log(data.globalStat_upsert);
+console.log(data.cityGlobalStat_upsert);
 
 // Or, you can use the `Promise` API.
-upsertGlobalStat(upsertGlobalStatVars).then((response) => {
+upsertCityGlobalStat(upsertCityGlobalStatVars).then((response) => {
   const data = response.data;
-  console.log(data.globalStat_upsert);
+  console.log(data.cityGlobalStat_upsert);
 });
 ```
 
-### Using `UpsertGlobalStat`'s `MutationRef` function
+### Using `UpsertCityGlobalStat`'s `MutationRef` function
 
 ```typescript
 import { getDataConnect, executeMutation } from 'firebase/data-connect';
-import { connectorConfig, upsertGlobalStatRef, UpsertGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { connectorConfig, upsertCityGlobalStatRef, UpsertCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
 
-// The `UpsertGlobalStat` mutation requires an argument of type `UpsertGlobalStatVariables`:
-const upsertGlobalStatVars: UpsertGlobalStatVariables = {
+// The `UpsertCityGlobalStat` mutation requires an argument of type `UpsertCityGlobalStatVariables`:
+const upsertCityGlobalStatVars: UpsertCityGlobalStatVariables = {
   label: ..., 
   value: ..., 
   subtext: ..., // optional
 };
 
-// Call the `upsertGlobalStatRef()` function to get a reference to the mutation.
-const ref = upsertGlobalStatRef(upsertGlobalStatVars);
+// Call the `upsertCityGlobalStatRef()` function to get a reference to the mutation.
+const ref = upsertCityGlobalStatRef(upsertCityGlobalStatVars);
 // Variables can be defined inline as well.
-const ref = upsertGlobalStatRef({ label: ..., value: ..., subtext: ..., });
+const ref = upsertCityGlobalStatRef({ label: ..., value: ..., subtext: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
-const ref = upsertGlobalStatRef(dataConnect, upsertGlobalStatVars);
+const ref = upsertCityGlobalStatRef(dataConnect, upsertCityGlobalStatVars);
 
 // Call `executeMutation()` on the reference to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await executeMutation(ref);
 
-console.log(data.globalStat_upsert);
+console.log(data.cityGlobalStat_upsert);
 
 // Or, you can use the `Promise` API.
 executeMutation(ref).then((response) => {
   const data = response.data;
-  console.log(data.globalStat_upsert);
+  console.log(data.cityGlobalStat_upsert);
 });
 ```
 

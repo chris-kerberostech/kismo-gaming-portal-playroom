@@ -286,17 +286,17 @@ exports.updateStatValue = function updateStatValue(dcOrVars, vars) {
 }
 ;
 
-const upsertGlobalStatRef = (dcOrVars, vars) => {
+const upsertCityGlobalStatRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
-  return mutationRef(dcInstance, 'UpsertGlobalStat', inputVars);
+  return mutationRef(dcInstance, 'UpsertCityGlobalStat', inputVars);
 }
-upsertGlobalStatRef.operationName = 'UpsertGlobalStat';
-exports.upsertGlobalStatRef = upsertGlobalStatRef;
+upsertCityGlobalStatRef.operationName = 'UpsertCityGlobalStat';
+exports.upsertCityGlobalStatRef = upsertCityGlobalStatRef;
 
-exports.upsertGlobalStat = function upsertGlobalStat(dcOrVars, vars) {
+exports.upsertCityGlobalStat = function upsertCityGlobalStat(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
-  return executeMutation(upsertGlobalStatRef(dcInstance, inputVars));
+  return executeMutation(upsertCityGlobalStatRef(dcInstance, inputVars));
 }
 ;
 
@@ -845,33 +845,48 @@ exports.listMyChatrooms = function listMyChatrooms(dcOrVars, varsOrOptions, opti
 }
 ;
 
-const getGlobalStatsRef = (dc) => {
+const getCityGlobalStatsRef = (dc) => {
   const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
   dcInstance._useGeneratedSdk();
-  return queryRef(dcInstance, 'GetGlobalStats');
+  return queryRef(dcInstance, 'GetCityGlobalStats');
 }
-getGlobalStatsRef.operationName = 'GetGlobalStats';
-exports.getGlobalStatsRef = getGlobalStatsRef;
+getCityGlobalStatsRef.operationName = 'GetCityGlobalStats';
+exports.getCityGlobalStatsRef = getCityGlobalStatsRef;
 
-exports.getGlobalStats = function getGlobalStats(dcOrOptions, options) {
+exports.getCityGlobalStats = function getCityGlobalStats(dcOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
-  return executeQuery(getGlobalStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+  return executeQuery(getCityGlobalStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 
-const getGlobalStatRef = (dcOrVars, vars) => {
+const getCityGlobalStatRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
-  return queryRef(dcInstance, 'GetGlobalStat', inputVars);
+  return queryRef(dcInstance, 'GetCityGlobalStat', inputVars);
 }
-getGlobalStatRef.operationName = 'GetGlobalStat';
-exports.getGlobalStatRef = getGlobalStatRef;
+getCityGlobalStatRef.operationName = 'GetCityGlobalStat';
+exports.getCityGlobalStatRef = getCityGlobalStatRef;
 
-exports.getGlobalStat = function getGlobalStat(dcOrVars, varsOrOptions, options) {
+exports.getCityGlobalStat = function getCityGlobalStat(dcOrVars, varsOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
-  return executeQuery(getGlobalStatRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+  return executeQuery(getCityGlobalStatRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getCityStatChatroomRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetCityStatChatroom', inputVars);
+}
+getCityStatChatroomRef.operationName = 'GetCityStatChatroom';
+exports.getCityStatChatroomRef = getCityStatChatroomRef;
+
+exports.getCityStatChatroom = function getCityStatChatroom(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getCityStatChatroomRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 

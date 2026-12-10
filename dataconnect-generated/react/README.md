@@ -30,8 +30,9 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListPendingFriendRequestsReceived*](#listpendingfriendrequestsreceived)
   - [*ListAcceptedFriendConnections*](#listacceptedfriendconnections)
   - [*ListMyChatrooms*](#listmychatrooms)
-  - [*GetGlobalStats*](#getglobalstats)
-  - [*GetGlobalStat*](#getglobalstat)
+  - [*GetCityGlobalStats*](#getcityglobalstats)
+  - [*GetCityGlobalStat*](#getcityglobalstat)
+  - [*GetCityStatChatroom*](#getcitystatchatroom)
   - [*ListActiveSessionsByUser*](#listactivesessionsbyuser)
   - [*ListActiveSessionsGlobal*](#listactivesessionsglobal)
   - [*ListRecentVisitedChatrooms*](#listrecentvisitedchatrooms)
@@ -72,7 +73,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*UpdateCityName*](#updatecityname)
   - [*DeleteChatroomStat*](#deletechatroomstat)
   - [*UpdateStatValue*](#updatestatvalue)
-  - [*UpsertGlobalStat*](#upsertglobalstat)
+  - [*UpsertCityGlobalStat*](#upsertcityglobalstat)
   - [*OpenChatroomSession*](#openchatroomsession)
   - [*CloseChatroomSession*](#closechatroomsession)
   - [*HeartbeatChatroomSession*](#heartbeatchatroomsession)
@@ -1436,62 +1437,62 @@ export default function ListMyChatroomsComponent() {
 }
 ```
 
-## GetGlobalStats
-You can execute the `GetGlobalStats` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+## GetCityGlobalStats
+You can execute the `GetCityGlobalStats` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
 
 ```javascript
-useGetGlobalStats(dc: DataConnect, options?: useDataConnectQueryOptions<GetGlobalStatsData>): UseDataConnectQueryResult<GetGlobalStatsData, undefined>;
+useGetCityGlobalStats(dc: DataConnect, options?: useDataConnectQueryOptions<GetCityGlobalStatsData>): UseDataConnectQueryResult<GetCityGlobalStatsData, undefined>;
 ```
 You can also pass in a `DataConnect` instance to the Query hook function.
 ```javascript
-useGetGlobalStats(options?: useDataConnectQueryOptions<GetGlobalStatsData>): UseDataConnectQueryResult<GetGlobalStatsData, undefined>;
+useGetCityGlobalStats(options?: useDataConnectQueryOptions<GetCityGlobalStatsData>): UseDataConnectQueryResult<GetCityGlobalStatsData, undefined>;
 ```
 
 ### Variables
-The `GetGlobalStats` Query has no variables.
+The `GetCityGlobalStats` Query has no variables.
 ### Return Type
-Recall that calling the `GetGlobalStats` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+Recall that calling the `GetCityGlobalStats` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
 
 To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
 
-To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetGlobalStats` Query is of type `GetGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetCityGlobalStats` Query is of type `GetCityGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 ```javascript
-export interface GetGlobalStatsData {
-  globalStats: ({
+export interface GetCityGlobalStatsData {
+  cityGlobalStats: ({
     label: string;
     value: Int64String;
     subtext?: string | null;
     updatedAt?: TimestampString | null;
-  } & GlobalStat_Key)[];
+  } & CityGlobalStat_Key)[];
 }
 ```
 
 To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
 
-### Using `GetGlobalStats`'s Query hook function
+### Using `GetCityGlobalStats`'s Query hook function
 
 ```javascript
 import { getDataConnect } from 'firebase/data-connect';
 import { connectorConfig } from '@kismoportal-dataconnect/generated';
-import { useGetGlobalStats } from '@kismoportal-dataconnect/generated/react'
+import { useGetCityGlobalStats } from '@kismoportal-dataconnect/generated/react'
 
-export default function GetGlobalStatsComponent() {
+export default function GetCityGlobalStatsComponent() {
   // You don't have to do anything to "execute" the Query.
   // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
-  const query = useGetGlobalStats();
+  const query = useGetCityGlobalStats();
 
   // You can also pass in a `DataConnect` instance to the Query hook function.
   const dataConnect = getDataConnect(connectorConfig);
-  const query = useGetGlobalStats(dataConnect);
+  const query = useGetCityGlobalStats(dataConnect);
 
   // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
   const options = { staleTime: 5 * 1000 };
-  const query = useGetGlobalStats(options);
+  const query = useGetCityGlobalStats(options);
 
   // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
   const dataConnect = getDataConnect(connectorConfig);
   const options = { staleTime: 5 * 1000 };
-  const query = useGetGlobalStats(dataConnect, options);
+  const query = useGetCityGlobalStats(dataConnect, options);
 
   // Then, you can render your component dynamically based on the status of the Query.
   if (query.isPending) {
@@ -1504,80 +1505,80 @@ export default function GetGlobalStatsComponent() {
 
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
-    console.log(query.data.globalStats);
+    console.log(query.data.cityGlobalStats);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
 ```
 
-## GetGlobalStat
-You can execute the `GetGlobalStat` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+## GetCityGlobalStat
+You can execute the `GetCityGlobalStat` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
 
 ```javascript
-useGetGlobalStat(dc: DataConnect, vars: GetGlobalStatVariables, options?: useDataConnectQueryOptions<GetGlobalStatData>): UseDataConnectQueryResult<GetGlobalStatData, GetGlobalStatVariables>;
+useGetCityGlobalStat(dc: DataConnect, vars: GetCityGlobalStatVariables, options?: useDataConnectQueryOptions<GetCityGlobalStatData>): UseDataConnectQueryResult<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 ```
 You can also pass in a `DataConnect` instance to the Query hook function.
 ```javascript
-useGetGlobalStat(vars: GetGlobalStatVariables, options?: useDataConnectQueryOptions<GetGlobalStatData>): UseDataConnectQueryResult<GetGlobalStatData, GetGlobalStatVariables>;
+useGetCityGlobalStat(vars: GetCityGlobalStatVariables, options?: useDataConnectQueryOptions<GetCityGlobalStatData>): UseDataConnectQueryResult<GetCityGlobalStatData, GetCityGlobalStatVariables>;
 ```
 
 ### Variables
-The `GetGlobalStat` Query requires an argument of type `GetGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+The `GetCityGlobalStat` Query requires an argument of type `GetCityGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 
 ```javascript
-export interface GetGlobalStatVariables {
+export interface GetCityGlobalStatVariables {
   label: string;
 }
 ```
 ### Return Type
-Recall that calling the `GetGlobalStat` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+Recall that calling the `GetCityGlobalStat` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
 
 To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
 
-To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetGlobalStat` Query is of type `GetGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetCityGlobalStat` Query is of type `GetCityGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 ```javascript
-export interface GetGlobalStatData {
-  globalStat?: {
+export interface GetCityGlobalStatData {
+  cityGlobalStat?: {
     label: string;
     value: Int64String;
     subtext?: string | null;
-  } & GlobalStat_Key;
+  } & CityGlobalStat_Key;
 }
 ```
 
 To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
 
-### Using `GetGlobalStat`'s Query hook function
+### Using `GetCityGlobalStat`'s Query hook function
 
 ```javascript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, GetGlobalStatVariables } from '@kismoportal-dataconnect/generated';
-import { useGetGlobalStat } from '@kismoportal-dataconnect/generated/react'
+import { connectorConfig, GetCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { useGetCityGlobalStat } from '@kismoportal-dataconnect/generated/react'
 
-export default function GetGlobalStatComponent() {
-  // The `useGetGlobalStat` Query hook requires an argument of type `GetGlobalStatVariables`:
-  const getGlobalStatVars: GetGlobalStatVariables = {
+export default function GetCityGlobalStatComponent() {
+  // The `useGetCityGlobalStat` Query hook requires an argument of type `GetCityGlobalStatVariables`:
+  const getCityGlobalStatVars: GetCityGlobalStatVariables = {
     label: ..., 
   };
 
   // You don't have to do anything to "execute" the Query.
   // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
-  const query = useGetGlobalStat(getGlobalStatVars);
+  const query = useGetCityGlobalStat(getCityGlobalStatVars);
   // Variables can be defined inline as well.
-  const query = useGetGlobalStat({ label: ..., });
+  const query = useGetCityGlobalStat({ label: ..., });
 
   // You can also pass in a `DataConnect` instance to the Query hook function.
   const dataConnect = getDataConnect(connectorConfig);
-  const query = useGetGlobalStat(dataConnect, getGlobalStatVars);
+  const query = useGetCityGlobalStat(dataConnect, getCityGlobalStatVars);
 
   // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
   const options = { staleTime: 5 * 1000 };
-  const query = useGetGlobalStat(getGlobalStatVars, options);
+  const query = useGetCityGlobalStat(getCityGlobalStatVars, options);
 
   // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
   const dataConnect = getDataConnect(connectorConfig);
   const options = { staleTime: 5 * 1000 };
-  const query = useGetGlobalStat(dataConnect, getGlobalStatVars, options);
+  const query = useGetCityGlobalStat(dataConnect, getCityGlobalStatVars, options);
 
   // Then, you can render your component dynamically based on the status of the Query.
   if (query.isPending) {
@@ -1590,7 +1591,94 @@ export default function GetGlobalStatComponent() {
 
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
-    console.log(query.data.globalStat);
+    console.log(query.data.cityGlobalStat);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetCityStatChatroom
+You can execute the `GetCityStatChatroom` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetCityStatChatroom(dc: DataConnect, vars: GetCityStatChatroomVariables, options?: useDataConnectQueryOptions<GetCityStatChatroomData>): UseDataConnectQueryResult<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetCityStatChatroom(vars: GetCityStatChatroomVariables, options?: useDataConnectQueryOptions<GetCityStatChatroomData>): UseDataConnectQueryResult<GetCityStatChatroomData, GetCityStatChatroomVariables>;
+```
+
+### Variables
+The `GetCityStatChatroom` Query requires an argument of type `GetCityStatChatroomVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetCityStatChatroomVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `GetCityStatChatroom` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetCityStatChatroom` Query is of type `GetCityStatChatroomData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetCityStatChatroomData {
+  chatroom?: {
+    isPublic: boolean;
+    city?: {
+      name: string;
+    };
+  };
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetCityStatChatroom`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetCityStatChatroomVariables } from '@kismoportal-dataconnect/generated';
+import { useGetCityStatChatroom } from '@kismoportal-dataconnect/generated/react'
+
+export default function GetCityStatChatroomComponent() {
+  // The `useGetCityStatChatroom` Query hook requires an argument of type `GetCityStatChatroomVariables`:
+  const getCityStatChatroomVars: GetCityStatChatroomVariables = {
+    id: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetCityStatChatroom(getCityStatChatroomVars);
+  // Variables can be defined inline as well.
+  const query = useGetCityStatChatroom({ id: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetCityStatChatroom(dataConnect, getCityStatChatroomVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetCityStatChatroom(getCityStatChatroomVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetCityStatChatroom(dataConnect, getCityStatChatroomVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.chatroom);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -5254,78 +5342,78 @@ export default function UpdateStatValueComponent() {
 }
 ```
 
-## UpsertGlobalStat
-You can execute the `UpsertGlobalStat` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+## UpsertCityGlobalStat
+You can execute the `UpsertCityGlobalStat` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
 ```javascript
-useUpsertGlobalStat(options?: useDataConnectMutationOptions<UpsertGlobalStatData, FirebaseError, UpsertGlobalStatVariables>): UseDataConnectMutationResult<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+useUpsertCityGlobalStat(options?: useDataConnectMutationOptions<UpsertCityGlobalStatData, FirebaseError, UpsertCityGlobalStatVariables>): UseDataConnectMutationResult<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 ```
 You can also pass in a `DataConnect` instance to the Mutation hook function.
 ```javascript
-useUpsertGlobalStat(dc: DataConnect, options?: useDataConnectMutationOptions<UpsertGlobalStatData, FirebaseError, UpsertGlobalStatVariables>): UseDataConnectMutationResult<UpsertGlobalStatData, UpsertGlobalStatVariables>;
+useUpsertCityGlobalStat(dc: DataConnect, options?: useDataConnectMutationOptions<UpsertCityGlobalStatData, FirebaseError, UpsertCityGlobalStatVariables>): UseDataConnectMutationResult<UpsertCityGlobalStatData, UpsertCityGlobalStatVariables>;
 ```
 
 ### Variables
-The `UpsertGlobalStat` Mutation requires an argument of type `UpsertGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+The `UpsertCityGlobalStat` Mutation requires an argument of type `UpsertCityGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 
 ```javascript
-export interface UpsertGlobalStatVariables {
+export interface UpsertCityGlobalStatVariables {
   label: string;
   value: Int64String;
   subtext?: string | null;
 }
 ```
 ### Return Type
-Recall that calling the `UpsertGlobalStat` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+Recall that calling the `UpsertCityGlobalStat` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
 
 To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
 
 To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
 
-To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `UpsertGlobalStat` Mutation is of type `UpsertGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `UpsertCityGlobalStat` Mutation is of type `UpsertCityGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 ```javascript
-export interface UpsertGlobalStatData {
-  globalStat_upsert: GlobalStat_Key;
+export interface UpsertCityGlobalStatData {
+  cityGlobalStat_upsert: CityGlobalStat_Key;
 }
 ```
 
 To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
 
-### Using `UpsertGlobalStat`'s Mutation hook function
+### Using `UpsertCityGlobalStat`'s Mutation hook function
 
 ```javascript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, UpsertGlobalStatVariables } from '@kismoportal-dataconnect/generated';
-import { useUpsertGlobalStat } from '@kismoportal-dataconnect/generated/react'
+import { connectorConfig, UpsertCityGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { useUpsertCityGlobalStat } from '@kismoportal-dataconnect/generated/react'
 
-export default function UpsertGlobalStatComponent() {
+export default function UpsertCityGlobalStatComponent() {
   // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
-  const mutation = useUpsertGlobalStat();
+  const mutation = useUpsertCityGlobalStat();
 
   // You can also pass in a `DataConnect` instance to the Mutation hook function.
   const dataConnect = getDataConnect(connectorConfig);
-  const mutation = useUpsertGlobalStat(dataConnect);
+  const mutation = useUpsertCityGlobalStat(dataConnect);
 
   // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
   const options = {
     onSuccess: () => { console.log('Mutation succeeded!'); }
   };
-  const mutation = useUpsertGlobalStat(options);
+  const mutation = useUpsertCityGlobalStat(options);
 
   // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
   const dataConnect = getDataConnect(connectorConfig);
   const options = {
     onSuccess: () => { console.log('Mutation succeeded!'); }
   };
-  const mutation = useUpsertGlobalStat(dataConnect, options);
+  const mutation = useUpsertCityGlobalStat(dataConnect, options);
 
   // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
-  // The `useUpsertGlobalStat` Mutation requires an argument of type `UpsertGlobalStatVariables`:
-  const upsertGlobalStatVars: UpsertGlobalStatVariables = {
+  // The `useUpsertCityGlobalStat` Mutation requires an argument of type `UpsertCityGlobalStatVariables`:
+  const upsertCityGlobalStatVars: UpsertCityGlobalStatVariables = {
     label: ..., 
     value: ..., 
     subtext: ..., // optional
   };
-  mutation.mutate(upsertGlobalStatVars);
+  mutation.mutate(upsertCityGlobalStatVars);
   // Variables can be defined inline as well.
   mutation.mutate({ label: ..., value: ..., subtext: ..., });
 
@@ -5333,7 +5421,7 @@ export default function UpsertGlobalStatComponent() {
   const options = {
     onSuccess: () => { console.log('Mutation succeeded!'); }
   };
-  mutation.mutate(upsertGlobalStatVars, options);
+  mutation.mutate(upsertCityGlobalStatVars, options);
 
   // Then, you can render your component dynamically based on the status of the Mutation.
   if (mutation.isPending) {
@@ -5346,7 +5434,7 @@ export default function UpsertGlobalStatComponent() {
 
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
-    console.log(mutation.data.globalStat_upsert);
+    console.log(mutation.data.cityGlobalStat_upsert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }
