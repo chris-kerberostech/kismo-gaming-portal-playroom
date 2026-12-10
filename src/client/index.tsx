@@ -119,6 +119,22 @@ type AccessGateState =
 type RealtimeConnectionStatus = "connecting" | "connected" | "reconnecting" | "disconnected";
 type PortalGameMode = "single" | "two-player" | "spectator";
 
+const SOUND_PREFERENCE_KEY = "score4-two-player-sound-on";
+
+function SoundButton({ soundOn, onToggle }: { soundOn: boolean; onToggle: () => void }) {
+	return (
+		<button
+			type="button"
+			className="portal-sound-button"
+			onClick={onToggle}
+			aria-label={soundOn ? "Mute sounds" : "Unmute sounds"}
+			style={{ margin: 0 }}
+		>
+			{soundOn ? "🔈" : "🔇"}
+		</button>
+	);
+}
+
 async function verifyBootstrapAccess(
 	token: string,
 	spectatorId: string,
@@ -279,6 +295,7 @@ function PortalRealtime({
 	identity,
 	isChatOpen,
 	gameMode,
+	soundOn,
 	onConnectionStatusChange,
 	onTwoPlayerDetected,
 }: {
@@ -286,6 +303,7 @@ function PortalRealtime({
 	identity: BootstrapIdentity | null;
 	isChatOpen: boolean;
 	gameMode: PortalGameMode;
+	soundOn: boolean;
 	onConnectionStatusChange: (status: RealtimeConnectionStatus) => void;
 	onTwoPlayerDetected?: () => void;
 }) {
@@ -541,6 +559,7 @@ function PortalRealtime({
 					<Score4SinglePlayer
 						initialUserScore={myProfileScore}
 						onUserScoreChange={publishUserScoreUpdate}
+						soundOn={soundOn}
 					/>
 				) : (
 					<Score4TwoPlayer
@@ -550,6 +569,7 @@ function PortalRealtime({
 						remoteState={twoPlayerState}
 						onPublishState={publishTwoPlayerState}
 						onSessionWinner={publishTwoPlayerSessionWinner}
+						soundOn={soundOn}
 					/>
 				)}
 			</section>
@@ -567,6 +587,7 @@ function PortalAppSinglePlayer({
 	const [connectionStatus, setConnectionStatus] = useState<RealtimeConnectionStatus>(
 		"connecting",
 	);
+	const [soundOn, setSoundOn] = useState(true);
 
 	const connectionStatusLabel =
 		connectionStatus === "connected"
@@ -590,6 +611,7 @@ function PortalAppSinglePlayer({
 					>
 						{connectionStatusLabel}
 					</span>
+					<SoundButton soundOn={soundOn} onToggle={() => setSoundOn((on) => !on)} />
 				</div>
 			</header>
 
@@ -599,6 +621,7 @@ function PortalAppSinglePlayer({
 					identity={identity}
 					isChatOpen={false}
 					gameMode="single"
+					soundOn={soundOn}
 					onConnectionStatusChange={setConnectionStatus}
 					onTwoPlayerDetected={onTwoPlayerDetected}
 				/>
@@ -609,9 +632,27 @@ function PortalAppSinglePlayer({
 
 function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) {
 	const [isChatOpen, setIsChatOpen] = useState(bootstrapOptions.chatOpen);
+	const [soundOn, setSoundOn] = useState<boolean>(() => {
+		try {
+			const storedValue = window.localStorage.getItem(SOUND_PREFERENCE_KEY);
+			if (storedValue === "false") return false;
+			if (storedValue === "true") return true;
+		} catch {
+			// Keep default sound preference when storage is unavailable.
+		}
+		return true;
+	});
 	const [connectionStatus, setConnectionStatus] = useState<RealtimeConnectionStatus>(
 		"connecting",
 	);
+	useEffect(() => {
+		try {
+			window.localStorage.setItem(SOUND_PREFERENCE_KEY, soundOn ? "true" : "false");
+		} catch {
+			// Ignore persistence failures and keep in-memory preference.
+		}
+	}, [soundOn]);
+
 	const gameMode: PortalGameMode =
 		identity?.role === PlayroomTokenRole.SPECTATOR ? "spectator" : "two-player";
 
@@ -639,6 +680,7 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 						{connectionStatusLabel}
 					</span>
 					<Button
+						className="portal-chat-toggle"
 						onClick={() => setIsChatOpen((open) => !open)}
 						radius="xl"
 						variant="outline"
@@ -646,6 +688,7 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 						styles={{
 							root: {
 								height: "2.25rem",
+								margin: 0,
 								paddingLeft: "1rem",
 								paddingRight: "1rem",
 								fontSize: "0.82rem",
@@ -663,6 +706,7 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 					>
 						{isChatOpen ? "Hide Chat" : "Show Chat"}
 					</Button>
+					<SoundButton soundOn={soundOn} onToggle={() => setSoundOn((on) => !on)} />
 				</div>
 			</header>
 
@@ -672,6 +716,7 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 					identity={identity}
 					isChatOpen={isChatOpen}
 					gameMode={gameMode}
+					soundOn={soundOn}
 					onConnectionStatusChange={setConnectionStatus}
 				/>
 			</UserContextProvider>

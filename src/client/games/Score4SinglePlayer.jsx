@@ -199,7 +199,7 @@ function parseUserIdFromToken(token) {
 }
 
 // ===== Component =====
-export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreChange = null }) {
+export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreChange = null, soundOn = true }) {
 
     // ========== i18n ==========
     const { t, i18n } = useTranslation();
@@ -341,8 +341,6 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
         }
     }, [gameOver]);
 
-    // sound toggle
-    const [soundOn, setSoundOn] = useState(true);
     useEffect(() => {
         const all = [
             userSoundRef.current,
@@ -567,34 +565,6 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
             <audio ref={vBlockedByUserRef} src="/score4Assets/sounds/blockedbyUser.wav" preload="auto" />
             <audio ref={vDuring1Ref} src="/score4Assets/sounds/duringGame.wav" preload="auto" />
             <audio ref={vDuring2Ref} src="/score4Assets/sounds/duringGame2.wav" preload="auto" />
-
-            {/* Mute */}
-            <button
-                onClick={() => setSoundOn((p) => !p)}
-                className="sound-btn"
-                aria-label={soundOn ? "Mute sounds" : "Unmute sounds"}
-                style={{
-                    position: "absolute",
-                    top: 72,
-                    right: 24,
-                    zIndex: 45,
-                    background: "rgba(21,22,32,0.92)",
-                    border: "2px solid #32b2ea",
-                    borderRadius: "50%",
-                    width: 42,
-                    height: 42,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 24,
-                    color: "#fff",
-                    cursor: "pointer",
-                    boxShadow: "0 0 14px #32b2ea, 0 0 18px #de0b59",
-                    transition: "all .18s cubic-bezier(.55,1.8,.52,.91)",
-                }}
-            >
-                {soundOn ? "🔈" : "🔇"}
-            </button>
 
             {/* Score header */}
             <div className="scoreboard">

@@ -24,8 +24,6 @@ import "../styles/score4/styles.css";
 import heartPixel from "../components/score4/heartPixel.png";
 
 
-const SOUND_PREFERENCE_KEY = "score4-two-player-sound-on";
-
 type Identity = {
 	role: PlayroomTokenRole;
 	userId: string;
@@ -39,6 +37,7 @@ type Score4TwoPlayerProps = {
 	remoteState: Score4TwoPlayerState | null;
 	onPublishState: (state: Score4TwoPlayerState) => void;
 	onSessionWinner: (winner: Score4TwoPlayerSlot) => void;
+	soundOn: boolean;
 };
 
 function normalizeUserId(userId: string): string {
@@ -147,19 +146,9 @@ function toBoardClasses(board: Score4TwoPlayerCell[][]): Array<Array<"fuchsia" |
 }
 
 export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
-	const { identity, session, getUserProfileById, remoteState, onPublishState, onSessionWinner } =
+	const { identity, session, getUserProfileById, remoteState, onPublishState, onSessionWinner, soundOn } =
 		props;
 	const [state, setState] = useState<Score4TwoPlayerState>(createInitialState);
-	const [soundOn, setSoundOn] = useState<boolean>(() => {
-		try {
-			const storedValue = window.localStorage.getItem(SOUND_PREFERENCE_KEY);
-			if (storedValue === "false") return false;
-			if (storedValue === "true") return true;
-		} catch {
-			// Keep default sound preference when storage is unavailable.
-		}
-		return true;
-	});
 	const playerOneMoveSoundRef = useRef<HTMLAudioElement | null>(null);
 	const playerTwoMoveSoundRef = useRef<HTMLAudioElement | null>(null);
 	const previousBoardRef = useRef<Score4TwoPlayerCell[][] | null>(null);
@@ -191,14 +180,6 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 		allAudio.forEach((audio) => {
 			audio.muted = !soundOn;
 		});
-	}, [soundOn]);
-
-	useEffect(() => {
-		try {
-			window.localStorage.setItem(SOUND_PREFERENCE_KEY, soundOn ? "true" : "false");
-		} catch {
-			// Ignore persistence failures and keep in-memory preference.
-		}
 	}, [soundOn]);
 
 	useEffect(() => {
@@ -390,34 +371,6 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 		<div className="game-container" style={{ position: "relative" }}>
 			<audio ref={playerOneMoveSoundRef} src="/score4Assets/sounds/KismoTurnSound.mp3" preload="auto" />
 			<audio ref={playerTwoMoveSoundRef} src="/score4Assets/sounds/UserturnSound.mp3" preload="auto" />
-
-			<button
-				type="button"
-				onClick={() => setSoundOn((current) => !current)}
-				className="sound-btn"
-				aria-label={soundOn ? "Mute sounds" : "Unmute sounds"}
-				style={{
-					position: "absolute",
-					top: 72,
-					right: 24,
-					zIndex: 45,
-					background: "rgba(21,22,32,0.92)",
-					border: "2px solid #32b2ea",
-					borderRadius: "50%",
-					width: 42,
-					height: 42,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					fontSize: 24,
-					color: "#fff",
-					cursor: "pointer",
-					boxShadow: "0 0 14px #32b2ea, 0 0 18px #de0b59",
-					transition: "all .18s cubic-bezier(.55,1.8,.52,.91)",
-				}}
-			>
-				{soundOn ? "🔈" : "🔇"}
-			</button>
 
 			<div className="scoreboard" style={{ marginBottom: 10 }}>
 				<span>

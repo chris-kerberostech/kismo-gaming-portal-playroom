@@ -104,13 +104,40 @@ body {
 	justify-content: flex-end;
 }
 
+.portal-header-actions button {
+	margin: 0;
+}
+
+.portal-header-actions .portal-chat-toggle:is(:hover, :focus) {
+	color: var(--button-color);
+}
+
+.portal-sound-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 2px solid #32b2ea;
+	border-radius: 50%;
+	background: rgba(21, 22, 32, 0.92);
+	color: #fff;
+	font-size: 1.25rem;
+	cursor: pointer;
+	box-shadow: 0 0 14px #32b2ea, 0 0 18px #de0b59;
+}
+
 .portal-realtime-status {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
-	padding: 0.42rem 0.7rem;
+	height: 2.25rem;
+	box-sizing: border-box;
+	padding: 0 0.7rem;
 	border-radius: 999px;
 	font-size: 0.82rem;
+	line-height: 1;
 	font-weight: 700;
 	border: 1px solid rgba(123, 167, 255, 0.45);
 	background: rgba(6, 12, 28, 0.85);
