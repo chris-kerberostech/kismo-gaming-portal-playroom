@@ -118,6 +118,20 @@ exports.updateUserImage = function updateUserImage(dcOrVars, vars) {
 }
 ;
 
+const updateUserNameRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateUserName', inputVars);
+}
+updateUserNameRef.operationName = 'UpdateUserName';
+exports.updateUserNameRef = updateUserNameRef;
+
+exports.updateUserName = function updateUserName(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateUserNameRef(dcInstance, inputVars));
+}
+;
+
 const upsertFriendWithRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -451,6 +465,20 @@ exports.updatePlayroomSessionDetailsRef = updatePlayroomSessionDetailsRef;
 exports.updatePlayroomSessionDetails = function updatePlayroomSessionDetails(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(updatePlayroomSessionDetailsRef(dcInstance, inputVars));
+}
+;
+
+const createPlayroomSpectatorInviteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreatePlayroomSpectatorInvite', inputVars);
+}
+createPlayroomSpectatorInviteRef.operationName = 'CreatePlayroomSpectatorInvite';
+exports.createPlayroomSpectatorInviteRef = createPlayroomSpectatorInviteRef;
+
+exports.createPlayroomSpectatorInvite = function createPlayroomSpectatorInvite(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createPlayroomSpectatorInviteRef(dcInstance, inputVars));
 }
 ;
 
@@ -964,6 +992,21 @@ exports.fetchPlayroomParticipantToken = function fetchPlayroomParticipantToken(d
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(fetchPlayroomParticipantTokenRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const fetchPlayroomSpectatorTokenForUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'FetchPlayroomSpectatorTokenForUser', inputVars);
+}
+fetchPlayroomSpectatorTokenForUserRef.operationName = 'FetchPlayroomSpectatorTokenForUser';
+exports.fetchPlayroomSpectatorTokenForUserRef = fetchPlayroomSpectatorTokenForUserRef;
+
+exports.fetchPlayroomSpectatorTokenForUser = function fetchPlayroomSpectatorTokenForUser(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(fetchPlayroomSpectatorTokenForUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 

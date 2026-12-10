@@ -12,7 +12,7 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useCreateUser, useCreateChatroom, useJoinChatroom, useLeaveChatroom, useSendMessage, useUpdateStatus, useUpdateUserImage, useUpsertFriendWith, useSendFriendWithRequest, useAcceptFriendWithRequest } from '@kismoportal-dataconnect/generated/react';
+import { useCreateUser, useCreateChatroom, useJoinChatroom, useLeaveChatroom, useSendMessage, useUpdateStatus, useUpdateUserImage, useUpdateUserName, useUpsertFriendWith, useSendFriendWithRequest } from '@kismoportal-dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useCreateUser(createUserVars);
@@ -29,11 +29,11 @@ const { data, isPending, isSuccess, isError, error } = useUpdateStatus(updateSta
 
 const { data, isPending, isSuccess, isError, error } = useUpdateUserImage(updateUserImageVars);
 
+const { data, isPending, isSuccess, isError, error } = useUpdateUserName(updateUserNameVars);
+
 const { data, isPending, isSuccess, isError, error } = useUpsertFriendWith(upsertFriendWithVars);
 
 const { data, isPending, isSuccess, isError, error } = useSendFriendWithRequest(sendFriendWithRequestVars);
-
-const { data, isPending, isSuccess, isError, error } = useAcceptFriendWithRequest(acceptFriendWithRequestVars);
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { createUser, createChatroom, joinChatroom, leaveChatroom, sendMessage, updateStatus, updateUserImage, upsertFriendWith, sendFriendWithRequest, acceptFriendWithRequest } from '@kismoportal-dataconnect/generated';
+import { createUser, createChatroom, joinChatroom, leaveChatroom, sendMessage, updateStatus, updateUserImage, updateUserName, upsertFriendWith, sendFriendWithRequest } from '@kismoportal-dataconnect/generated';
 
 
 // Operation CreateUser:  For variables, look at type CreateUserVars in ../index.d.ts
@@ -96,14 +96,14 @@ const { data } = await UpdateStatus(dataConnect, updateStatusVars);
 // Operation UpdateUserImage:  For variables, look at type UpdateUserImageVars in ../index.d.ts
 const { data } = await UpdateUserImage(dataConnect, updateUserImageVars);
 
+// Operation UpdateUserName:  For variables, look at type UpdateUserNameVars in ../index.d.ts
+const { data } = await UpdateUserName(dataConnect, updateUserNameVars);
+
 // Operation UpsertFriendWith:  For variables, look at type UpsertFriendWithVars in ../index.d.ts
 const { data } = await UpsertFriendWith(dataConnect, upsertFriendWithVars);
 
 // Operation SendFriendWithRequest:  For variables, look at type SendFriendWithRequestVars in ../index.d.ts
 const { data } = await SendFriendWithRequest(dataConnect, sendFriendWithRequestVars);
-
-// Operation AcceptFriendWithRequest:  For variables, look at type AcceptFriendWithRequestVars in ../index.d.ts
-const { data } = await AcceptFriendWithRequest(dataConnect, acceptFriendWithRequestVars);
 
 
 ```

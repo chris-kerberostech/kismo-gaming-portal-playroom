@@ -33,6 +33,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*FetchPlayroomCreatorToken*](#fetchplayroomcreatortoken)
   - [*FetchPlayroomInvitedUserToken*](#fetchplayroominvitedusertoken)
   - [*FetchPlayroomParticipantToken*](#fetchplayroomparticipanttoken)
+  - [*FetchPlayroomSpectatorTokenForUser*](#fetchplayroomspectatortokenforuser)
   - [*FetchPlayroomParticipantUserIds*](#fetchplayroomparticipantuserids)
   - [*FetchPlayroomInvitedUserJoinedAt*](#fetchplayroominviteduserjoinedat)
   - [*FetchPlayroomCreatorUserHeartbeat*](#fetchplayroomcreatoruserheartbeat)
@@ -51,6 +52,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*SendMessage*](#sendmessage)
   - [*UpdateStatus*](#updatestatus)
   - [*UpdateUserImage*](#updateuserimage)
+  - [*UpdateUserName*](#updateusername)
   - [*UpsertFriendWith*](#upsertfriendwith)
   - [*SendFriendWithRequest*](#sendfriendwithrequest)
   - [*AcceptFriendWithRequest*](#acceptfriendwithrequest)
@@ -75,6 +77,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*IncrementChatroomStat*](#incrementchatroomstat)
   - [*CreatePlayroomSession*](#createplayroomsession)
   - [*UpdatePlayroomSessionDetails*](#updateplayroomsessiondetails)
+  - [*CreatePlayroomSpectatorInvite*](#createplayroomspectatorinvite)
   - [*UpdatePlayroomInvitedUserJoinedAt*](#updateplayroominviteduserjoinedat)
   - [*DeletePlayroomInvitedUserJoinedAt*](#deleteplayroominviteduserjoinedat)
   - [*UpdatePlayroomCreatorUserHeartbeat*](#updateplayroomcreatoruserheartbeat)
@@ -2808,7 +2811,7 @@ The `data` property is an object of type `FetchPlayroomParticipantTokenData`, wh
 ```typescript
 export interface FetchPlayroomParticipantTokenData {
   playroomSession?: {
-    jwtTokenSpectator?: string | null;
+    jwtTokenSpectator?: unknown | null;
   };
 }
 ```
@@ -2872,6 +2875,118 @@ console.log(data.playroomSession);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.playroomSession);
+});
+```
+
+## FetchPlayroomSpectatorTokenForUser
+You can execute the `FetchPlayroomSpectatorTokenForUser` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+fetchPlayroomSpectatorTokenForUser(vars: FetchPlayroomSpectatorTokenForUserVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+
+interface FetchPlayroomSpectatorTokenForUserRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: FetchPlayroomSpectatorTokenForUserVariables): QueryRef<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+}
+export const fetchPlayroomSpectatorTokenForUserRef: FetchPlayroomSpectatorTokenForUserRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+fetchPlayroomSpectatorTokenForUser(dc: DataConnect, vars: FetchPlayroomSpectatorTokenForUserVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+
+interface FetchPlayroomSpectatorTokenForUserRef {
+  ...
+  (dc: DataConnect, vars: FetchPlayroomSpectatorTokenForUserVariables): QueryRef<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+}
+export const fetchPlayroomSpectatorTokenForUserRef: FetchPlayroomSpectatorTokenForUserRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the fetchPlayroomSpectatorTokenForUserRef:
+```typescript
+const name = fetchPlayroomSpectatorTokenForUserRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `FetchPlayroomSpectatorTokenForUser` query requires an argument of type `FetchPlayroomSpectatorTokenForUserVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface FetchPlayroomSpectatorTokenForUserVariables {
+  id: UUIDString;
+  spectatorId: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `FetchPlayroomSpectatorTokenForUser` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `FetchPlayroomSpectatorTokenForUserData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface FetchPlayroomSpectatorTokenForUserData {
+  spectatorToken?: unknown | null;
+}
+```
+### Using `FetchPlayroomSpectatorTokenForUser`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, fetchPlayroomSpectatorTokenForUser, FetchPlayroomSpectatorTokenForUserVariables } from '@kismoportal-dataconnect/generated';
+
+// The `FetchPlayroomSpectatorTokenForUser` query requires an argument of type `FetchPlayroomSpectatorTokenForUserVariables`:
+const fetchPlayroomSpectatorTokenForUserVars: FetchPlayroomSpectatorTokenForUserVariables = {
+  id: ..., 
+  spectatorId: ..., 
+};
+
+// Call the `fetchPlayroomSpectatorTokenForUser()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await fetchPlayroomSpectatorTokenForUser(fetchPlayroomSpectatorTokenForUserVars);
+// Variables can be defined inline as well.
+const { data } = await fetchPlayroomSpectatorTokenForUser({ id: ..., spectatorId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await fetchPlayroomSpectatorTokenForUser(dataConnect, fetchPlayroomSpectatorTokenForUserVars);
+
+console.log(data.spectatorToken);
+
+// Or, you can use the `Promise` API.
+fetchPlayroomSpectatorTokenForUser(fetchPlayroomSpectatorTokenForUserVars).then((response) => {
+  const data = response.data;
+  console.log(data.spectatorToken);
+});
+```
+
+### Using `FetchPlayroomSpectatorTokenForUser`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, fetchPlayroomSpectatorTokenForUserRef, FetchPlayroomSpectatorTokenForUserVariables } from '@kismoportal-dataconnect/generated';
+
+// The `FetchPlayroomSpectatorTokenForUser` query requires an argument of type `FetchPlayroomSpectatorTokenForUserVariables`:
+const fetchPlayroomSpectatorTokenForUserVars: FetchPlayroomSpectatorTokenForUserVariables = {
+  id: ..., 
+  spectatorId: ..., 
+};
+
+// Call the `fetchPlayroomSpectatorTokenForUserRef()` function to get a reference to the query.
+const ref = fetchPlayroomSpectatorTokenForUserRef(fetchPlayroomSpectatorTokenForUserVars);
+// Variables can be defined inline as well.
+const ref = fetchPlayroomSpectatorTokenForUserRef({ id: ..., spectatorId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = fetchPlayroomSpectatorTokenForUserRef(dataConnect, fetchPlayroomSpectatorTokenForUserVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.spectatorToken);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.spectatorToken);
 });
 ```
 
@@ -3836,7 +3951,6 @@ export interface GetPlayroomSessionByPlayroomSessionIdData {
     closedAt?: TimestampString | null;
     jwtTokenCreator: string;
     jwtTokenInvitedUser?: string | null;
-    jwtTokenSpectator?: string | null;
   } & PlayroomSession_Key)[];
 }
 ```
@@ -3961,7 +4075,6 @@ export interface GetActivePlayroomSessionByPlayroomSessionIdData {
     closedAt?: TimestampString | null;
     jwtTokenCreator: string;
     jwtTokenInvitedUser?: string | null;
-    jwtTokenSpectator?: string | null;
   } & PlayroomSession_Key)[];
 }
 ```
@@ -4840,6 +4953,118 @@ const ref = updateUserImageRef({ id: ..., imageUrl: ..., });
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
 const ref = updateUserImageRef(dataConnect, updateUserImageVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.user_update);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.user_update);
+});
+```
+
+## UpdateUserName
+You can execute the `UpdateUserName` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+updateUserName(vars: UpdateUserNameVariables): MutationPromise<UpdateUserNameData, UpdateUserNameVariables>;
+
+interface UpdateUserNameRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateUserNameVariables): MutationRef<UpdateUserNameData, UpdateUserNameVariables>;
+}
+export const updateUserNameRef: UpdateUserNameRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+updateUserName(dc: DataConnect, vars: UpdateUserNameVariables): MutationPromise<UpdateUserNameData, UpdateUserNameVariables>;
+
+interface UpdateUserNameRef {
+  ...
+  (dc: DataConnect, vars: UpdateUserNameVariables): MutationRef<UpdateUserNameData, UpdateUserNameVariables>;
+}
+export const updateUserNameRef: UpdateUserNameRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the updateUserNameRef:
+```typescript
+const name = updateUserNameRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `UpdateUserName` mutation requires an argument of type `UpdateUserNameVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface UpdateUserNameVariables {
+  id: UUIDString;
+  name: string;
+}
+```
+### Return Type
+Recall that executing the `UpdateUserName` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `UpdateUserNameData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface UpdateUserNameData {
+  user_update?: User_Key | null;
+}
+```
+### Using `UpdateUserName`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, updateUserName, UpdateUserNameVariables } from '@kismoportal-dataconnect/generated';
+
+// The `UpdateUserName` mutation requires an argument of type `UpdateUserNameVariables`:
+const updateUserNameVars: UpdateUserNameVariables = {
+  id: ..., 
+  name: ..., 
+};
+
+// Call the `updateUserName()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await updateUserName(updateUserNameVars);
+// Variables can be defined inline as well.
+const { data } = await updateUserName({ id: ..., name: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await updateUserName(dataConnect, updateUserNameVars);
+
+console.log(data.user_update);
+
+// Or, you can use the `Promise` API.
+updateUserName(updateUserNameVars).then((response) => {
+  const data = response.data;
+  console.log(data.user_update);
+});
+```
+
+### Using `UpdateUserName`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, updateUserNameRef, UpdateUserNameVariables } from '@kismoportal-dataconnect/generated';
+
+// The `UpdateUserName` mutation requires an argument of type `UpdateUserNameVariables`:
+const updateUserNameVars: UpdateUserNameVariables = {
+  id: ..., 
+  name: ..., 
+};
+
+// Call the `updateUserNameRef()` function to get a reference to the mutation.
+const ref = updateUserNameRef(updateUserNameVars);
+// Variables can be defined inline as well.
+const ref = updateUserNameRef({ id: ..., name: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = updateUserNameRef(dataConnect, updateUserNameVars);
 
 // Call `executeMutation()` on the reference to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
@@ -7546,7 +7771,6 @@ export interface UpdatePlayroomSessionDetailsVariables {
   invitedUserId?: UUIDString | null;
   invitedUserJoinedAt?: TimestampString | null;
   jwtTokenInvitedUser?: string | null;
-  jwtTokenSpectator?: string | null;
 }
 ```
 ### Return Type
@@ -7570,14 +7794,13 @@ const updatePlayroomSessionDetailsVars: UpdatePlayroomSessionDetailsVariables = 
   invitedUserId: ..., // optional
   invitedUserJoinedAt: ..., // optional
   jwtTokenInvitedUser: ..., // optional
-  jwtTokenSpectator: ..., // optional
 };
 
 // Call the `updatePlayroomSessionDetails()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await updatePlayroomSessionDetails(updatePlayroomSessionDetailsVars);
 // Variables can be defined inline as well.
-const { data } = await updatePlayroomSessionDetails({ id: ..., invitedUserId: ..., invitedUserJoinedAt: ..., jwtTokenInvitedUser: ..., jwtTokenSpectator: ..., });
+const { data } = await updatePlayroomSessionDetails({ id: ..., invitedUserId: ..., invitedUserJoinedAt: ..., jwtTokenInvitedUser: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -7604,13 +7827,12 @@ const updatePlayroomSessionDetailsVars: UpdatePlayroomSessionDetailsVariables = 
   invitedUserId: ..., // optional
   invitedUserJoinedAt: ..., // optional
   jwtTokenInvitedUser: ..., // optional
-  jwtTokenSpectator: ..., // optional
 };
 
 // Call the `updatePlayroomSessionDetailsRef()` function to get a reference to the mutation.
 const ref = updatePlayroomSessionDetailsRef(updatePlayroomSessionDetailsVars);
 // Variables can be defined inline as well.
-const ref = updatePlayroomSessionDetailsRef({ id: ..., invitedUserId: ..., invitedUserJoinedAt: ..., jwtTokenInvitedUser: ..., jwtTokenSpectator: ..., });
+const ref = updatePlayroomSessionDetailsRef({ id: ..., invitedUserId: ..., invitedUserJoinedAt: ..., jwtTokenInvitedUser: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -7626,6 +7848,124 @@ console.log(data.playroomSession_update);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.playroomSession_update);
+});
+```
+
+## CreatePlayroomSpectatorInvite
+You can execute the `CreatePlayroomSpectatorInvite` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createPlayroomSpectatorInvite(vars: CreatePlayroomSpectatorInviteVariables): MutationPromise<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+
+interface CreatePlayroomSpectatorInviteRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreatePlayroomSpectatorInviteVariables): MutationRef<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+}
+export const createPlayroomSpectatorInviteRef: CreatePlayroomSpectatorInviteRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createPlayroomSpectatorInvite(dc: DataConnect, vars: CreatePlayroomSpectatorInviteVariables): MutationPromise<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+
+interface CreatePlayroomSpectatorInviteRef {
+  ...
+  (dc: DataConnect, vars: CreatePlayroomSpectatorInviteVariables): MutationRef<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+}
+export const createPlayroomSpectatorInviteRef: CreatePlayroomSpectatorInviteRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createPlayroomSpectatorInviteRef:
+```typescript
+const name = createPlayroomSpectatorInviteRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreatePlayroomSpectatorInvite` mutation requires an argument of type `CreatePlayroomSpectatorInviteVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreatePlayroomSpectatorInviteVariables {
+  id: UUIDString;
+  actorUserId: UUIDString;
+  spectatorId: UUIDString;
+  token: string;
+}
+```
+### Return Type
+Recall that executing the `CreatePlayroomSpectatorInvite` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreatePlayroomSpectatorInviteData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreatePlayroomSpectatorInviteData {
+  _execute?: number | null;
+}
+```
+### Using `CreatePlayroomSpectatorInvite`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createPlayroomSpectatorInvite, CreatePlayroomSpectatorInviteVariables } from '@kismoportal-dataconnect/generated';
+
+// The `CreatePlayroomSpectatorInvite` mutation requires an argument of type `CreatePlayroomSpectatorInviteVariables`:
+const createPlayroomSpectatorInviteVars: CreatePlayroomSpectatorInviteVariables = {
+  id: ..., 
+  actorUserId: ..., 
+  spectatorId: ..., 
+  token: ..., 
+};
+
+// Call the `createPlayroomSpectatorInvite()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createPlayroomSpectatorInvite(createPlayroomSpectatorInviteVars);
+// Variables can be defined inline as well.
+const { data } = await createPlayroomSpectatorInvite({ id: ..., actorUserId: ..., spectatorId: ..., token: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createPlayroomSpectatorInvite(dataConnect, createPlayroomSpectatorInviteVars);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+createPlayroomSpectatorInvite(createPlayroomSpectatorInviteVars).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `CreatePlayroomSpectatorInvite`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createPlayroomSpectatorInviteRef, CreatePlayroomSpectatorInviteVariables } from '@kismoportal-dataconnect/generated';
+
+// The `CreatePlayroomSpectatorInvite` mutation requires an argument of type `CreatePlayroomSpectatorInviteVariables`:
+const createPlayroomSpectatorInviteVars: CreatePlayroomSpectatorInviteVariables = {
+  id: ..., 
+  actorUserId: ..., 
+  spectatorId: ..., 
+  token: ..., 
+};
+
+// Call the `createPlayroomSpectatorInviteRef()` function to get a reference to the mutation.
+const ref = createPlayroomSpectatorInviteRef(createPlayroomSpectatorInviteVars);
+// Variables can be defined inline as well.
+const ref = createPlayroomSpectatorInviteRef({ id: ..., actorUserId: ..., spectatorId: ..., token: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createPlayroomSpectatorInviteRef(dataConnect, createPlayroomSpectatorInviteVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
 });
 ```
 

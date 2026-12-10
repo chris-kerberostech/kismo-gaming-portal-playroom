@@ -131,6 +131,17 @@ export interface CreatePlayroomSessionVariables {
   jwtTokenCreator: string;
 }
 
+export interface CreatePlayroomSpectatorInviteData {
+  _execute?: number | null;
+}
+
+export interface CreatePlayroomSpectatorInviteVariables {
+  id: UUIDString;
+  actorUserId: UUIDString;
+  spectatorId: UUIDString;
+  token: string;
+}
+
 export interface CreateUserData {
   user_insert: User_Key;
 }
@@ -259,7 +270,7 @@ export interface FetchPlayroomInvitedUserTokenVariables {
 
 export interface FetchPlayroomParticipantTokenData {
   playroomSession?: {
-    jwtTokenSpectator?: string | null;
+    jwtTokenSpectator?: unknown | null;
   };
 }
 
@@ -276,6 +287,15 @@ export interface FetchPlayroomParticipantUserIdsData {
 
 export interface FetchPlayroomParticipantUserIdsVariables {
   id: UUIDString;
+}
+
+export interface FetchPlayroomSpectatorTokenForUserData {
+  spectatorToken?: unknown | null;
+}
+
+export interface FetchPlayroomSpectatorTokenForUserVariables {
+  id: UUIDString;
+  spectatorId: UUIDString;
 }
 
 export interface FetchPlayroomSpectatorsData {
@@ -320,7 +340,6 @@ export interface GetActivePlayroomSessionByPlayroomSessionIdData {
     closedAt?: TimestampString | null;
     jwtTokenCreator: string;
     jwtTokenInvitedUser?: string | null;
-    jwtTokenSpectator?: string | null;
   } & PlayroomSession_Key)[];
 }
 
@@ -416,7 +435,6 @@ export interface GetPlayroomSessionByPlayroomSessionIdData {
     closedAt?: TimestampString | null;
     jwtTokenCreator: string;
     jwtTokenInvitedUser?: string | null;
-    jwtTokenSpectator?: string | null;
   } & PlayroomSession_Key)[];
 }
 
@@ -930,7 +948,6 @@ export interface UpdatePlayroomSessionDetailsVariables {
   invitedUserId?: UUIDString | null;
   invitedUserJoinedAt?: TimestampString | null;
   jwtTokenInvitedUser?: string | null;
-  jwtTokenSpectator?: string | null;
 }
 
 export interface UpdatePlayroomSpectatorsData {
@@ -978,6 +995,15 @@ export interface UpdateUserImageData {
 export interface UpdateUserImageVariables {
   id: UUIDString;
   imageUrl: string;
+}
+
+export interface UpdateUserNameData {
+  user_update?: User_Key | null;
+}
+
+export interface UpdateUserNameVariables {
+  id: UUIDString;
+  name: string;
 }
 
 export interface UpsertChatroomStatData {
@@ -1119,6 +1145,18 @@ export const updateUserImageRef: UpdateUserImageRef;
 
 export function updateUserImage(vars: UpdateUserImageVariables): MutationPromise<UpdateUserImageData, UpdateUserImageVariables>;
 export function updateUserImage(dc: DataConnect, vars: UpdateUserImageVariables): MutationPromise<UpdateUserImageData, UpdateUserImageVariables>;
+
+interface UpdateUserNameRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateUserNameVariables): MutationRef<UpdateUserNameData, UpdateUserNameVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateUserNameVariables): MutationRef<UpdateUserNameData, UpdateUserNameVariables>;
+  operationName: string;
+}
+export const updateUserNameRef: UpdateUserNameRef;
+
+export function updateUserName(vars: UpdateUserNameVariables): MutationPromise<UpdateUserNameData, UpdateUserNameVariables>;
+export function updateUserName(dc: DataConnect, vars: UpdateUserNameVariables): MutationPromise<UpdateUserNameData, UpdateUserNameVariables>;
 
 interface UpsertFriendWithRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1407,6 +1445,18 @@ export const updatePlayroomSessionDetailsRef: UpdatePlayroomSessionDetailsRef;
 
 export function updatePlayroomSessionDetails(vars: UpdatePlayroomSessionDetailsVariables): MutationPromise<UpdatePlayroomSessionDetailsData, UpdatePlayroomSessionDetailsVariables>;
 export function updatePlayroomSessionDetails(dc: DataConnect, vars: UpdatePlayroomSessionDetailsVariables): MutationPromise<UpdatePlayroomSessionDetailsData, UpdatePlayroomSessionDetailsVariables>;
+
+interface CreatePlayroomSpectatorInviteRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreatePlayroomSpectatorInviteVariables): MutationRef<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreatePlayroomSpectatorInviteVariables): MutationRef<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+  operationName: string;
+}
+export const createPlayroomSpectatorInviteRef: CreatePlayroomSpectatorInviteRef;
+
+export function createPlayroomSpectatorInvite(vars: CreatePlayroomSpectatorInviteVariables): MutationPromise<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
+export function createPlayroomSpectatorInvite(dc: DataConnect, vars: CreatePlayroomSpectatorInviteVariables): MutationPromise<CreatePlayroomSpectatorInviteData, CreatePlayroomSpectatorInviteVariables>;
 
 interface UpdatePlayroomInvitedUserJoinedAtRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1827,6 +1877,18 @@ export const fetchPlayroomParticipantTokenRef: FetchPlayroomParticipantTokenRef;
 
 export function fetchPlayroomParticipantToken(vars: FetchPlayroomParticipantTokenVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomParticipantTokenData, FetchPlayroomParticipantTokenVariables>;
 export function fetchPlayroomParticipantToken(dc: DataConnect, vars: FetchPlayroomParticipantTokenVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomParticipantTokenData, FetchPlayroomParticipantTokenVariables>;
+
+interface FetchPlayroomSpectatorTokenForUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: FetchPlayroomSpectatorTokenForUserVariables): QueryRef<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: FetchPlayroomSpectatorTokenForUserVariables): QueryRef<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+  operationName: string;
+}
+export const fetchPlayroomSpectatorTokenForUserRef: FetchPlayroomSpectatorTokenForUserRef;
+
+export function fetchPlayroomSpectatorTokenForUser(vars: FetchPlayroomSpectatorTokenForUserVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
+export function fetchPlayroomSpectatorTokenForUser(dc: DataConnect, vars: FetchPlayroomSpectatorTokenForUserVariables, options?: ExecuteQueryOptions): QueryPromise<FetchPlayroomSpectatorTokenForUserData, FetchPlayroomSpectatorTokenForUserVariables>;
 
 interface FetchPlayroomParticipantUserIdsRef {
   /* Allow users to create refs without passing in DataConnect */

@@ -11,6 +11,7 @@ import { getAuth, signInWithCustomToken, type Auth, type UserCredential } from "
 import { getDataConnect, type DataConnect } from "firebase/data-connect";
 
 import { PlayroomTokenRole } from "../shared";
+import { findSpectatorToken, normalizeUserIdForDataConnect } from "./spectator-tokens";
 
 import {
 	connectorConfig,
@@ -352,10 +353,6 @@ function claimValueToString(value: unknown): string | null {
 }
 
 // DataConnect stores some user IDs in JSON lists without UUID dashes.
-function normalizeUserIdForDataConnect(value: string): string {
-	return value.trim().replace(/-/g, "").toLowerCase();
-}
-
 function parseSpectatorAllowed(
 	value: unknown,
 	spectatorId: string,
@@ -754,9 +751,8 @@ export async function verifyPlayroomTokenAccessWithDataConnect(
 	const spectatorTokenResult = await fetchPlayroomParticipantToken(dataConnect, {
 		id: session.id,
 	});
-	const dbSpectatorToken =
-		spectatorTokenResult.data.playroomSession?.jwtTokenSpectator ??
-		session.jwtTokenSpectator;
+	const dbSpectatorTokens = spectatorTokenResult.data.playroomSession?.jwtTokenSpectator;
+	const dbSpectatorToken = findSpectatorToken(dbSpectatorTokens, tokenClaims.userId, token);
 	const dbSpectatorTokenExists =
 		typeof dbSpectatorToken === "string" && dbSpectatorToken.length > 0;
 	const dbSpectatorTokenFingerprint = dbSpectatorTokenExists
@@ -826,6 +822,16 @@ export async function verifyPlayroomTokenAccessWithDataConnect(
 				spectatorIdNormalized,
 			},
 			reason: "spectator_id_missing",
+		};
+	}
+
+	if (spectatorIdNormalized !== normalizeUserIdForDataConnect(tokenClaims.userId)) {
+		return {
+			ok: false,
+			playroomSessionId: tokenClaims.playroomSessionId,
+			activeCount,
+			role: tokenClaims.role,
+			reason: "spectator_token_mismatch",
 		};
 	}
 
