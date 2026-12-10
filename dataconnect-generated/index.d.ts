@@ -662,6 +662,23 @@ export interface ListChatroomsByOwnerVariables {
   ownerId: UUIDString;
 }
 
+export interface ListCityPublicChatroomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    imageUrl?: string | null;
+    city?: {
+      name: string;
+      country: string;
+    };
+  } & Chatroom_Key)[];
+}
+
+export interface ListCityPublicChatroomsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
 export interface ListFriendWithByUserData {
   friendWiths: ({
     userId: UUIDString;
@@ -1625,6 +1642,18 @@ export const listPublicChatroomsRef: ListPublicChatroomsRef;
 
 export function listPublicChatrooms(vars?: ListPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicChatroomsData, ListPublicChatroomsVariables>;
 export function listPublicChatrooms(dc: DataConnect, vars?: ListPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicChatroomsData, ListPublicChatroomsVariables>;
+
+interface ListCityPublicChatroomsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListCityPublicChatroomsVariables): QueryRef<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars?: ListCityPublicChatroomsVariables): QueryRef<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+  operationName: string;
+}
+export const listCityPublicChatroomsRef: ListCityPublicChatroomsRef;
+
+export function listCityPublicChatrooms(vars?: ListCityPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+export function listCityPublicChatrooms(dc: DataConnect, vars?: ListCityPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
 
 interface GetChatroomMessagesRef {
   /* Allow users to create refs without passing in DataConnect */

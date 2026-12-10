@@ -19,6 +19,7 @@ You can also follow the instructions from the [Data Connect documentation](https
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
+  - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
   - [*ListChatroomsByOwner*](#listchatroomsbyowner)
   - [*ListChatroomsByCity*](#listchatroomsbycity)
@@ -361,6 +362,104 @@ export default function ListPublicChatroomsComponent() {
   const dataConnect = getDataConnect(connectorConfig);
   const options = { staleTime: 5 * 1000 };
   const query = useListPublicChatrooms(dataConnect, listPublicChatroomsVars /** or undefined */, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.chatrooms);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListCityPublicChatrooms
+You can execute the `ListCityPublicChatrooms` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListCityPublicChatrooms(dc: DataConnect, vars?: ListCityPublicChatroomsVariables, options?: useDataConnectQueryOptions<ListCityPublicChatroomsData>): UseDataConnectQueryResult<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListCityPublicChatrooms(vars?: ListCityPublicChatroomsVariables, options?: useDataConnectQueryOptions<ListCityPublicChatroomsData>): UseDataConnectQueryResult<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+```
+
+### Variables
+The `ListCityPublicChatrooms` Query has an optional argument of type `ListCityPublicChatroomsVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListCityPublicChatroomsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that calling the `ListCityPublicChatrooms` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListCityPublicChatrooms` Query is of type `ListCityPublicChatroomsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListCityPublicChatroomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    imageUrl?: string | null;
+    city?: {
+      name: string;
+      country: string;
+    };
+  } & Chatroom_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListCityPublicChatrooms`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListCityPublicChatroomsVariables } from '@kismoportal-dataconnect/generated';
+import { useListCityPublicChatrooms } from '@kismoportal-dataconnect/generated/react'
+
+export default function ListCityPublicChatroomsComponent() {
+  // The `useListCityPublicChatrooms` Query hook has an optional argument of type `ListCityPublicChatroomsVariables`:
+  const listCityPublicChatroomsVars: ListCityPublicChatroomsVariables = {
+    limit: ..., // optional
+    offset: ..., // optional
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListCityPublicChatrooms(listCityPublicChatroomsVars);
+  // Variables can be defined inline as well.
+  const query = useListCityPublicChatrooms({ limit: ..., offset: ..., });
+  // Since all variables are optional for this Query, you can omit the `ListCityPublicChatroomsVariables` argument.
+  // (as long as you don't want to provide any `options`!)
+  const query = useListCityPublicChatrooms();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListCityPublicChatrooms(dataConnect, listCityPublicChatroomsVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListCityPublicChatrooms(listCityPublicChatroomsVars, options);
+  // If you'd like to provide options without providing any variables, you must
+  // pass `undefined` where you would normally pass the variables.
+  const query = useListCityPublicChatrooms(undefined, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListCityPublicChatrooms(dataConnect, listCityPublicChatroomsVars /** or undefined */, options);
 
   // Then, you can render your component dynamically based on the status of the Query.
   if (query.isPending) {

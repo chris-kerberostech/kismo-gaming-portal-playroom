@@ -12,6 +12,7 @@ This README will guide you through the process of using the generated JavaScript
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
+  - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
   - [*ListChatroomsByOwner*](#listchatroomsbyowner)
   - [*ListChatroomsByCity*](#listchatroomsbycity)
@@ -366,6 +367,130 @@ const ref = listPublicChatroomsRef();
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
 const ref = listPublicChatroomsRef(dataConnect, listPublicChatroomsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
+});
+```
+
+## ListCityPublicChatrooms
+You can execute the `ListCityPublicChatrooms` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listCityPublicChatrooms(vars?: ListCityPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+
+interface ListCityPublicChatroomsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListCityPublicChatroomsVariables): QueryRef<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+}
+export const listCityPublicChatroomsRef: ListCityPublicChatroomsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listCityPublicChatrooms(dc: DataConnect, vars?: ListCityPublicChatroomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+
+interface ListCityPublicChatroomsRef {
+  ...
+  (dc: DataConnect, vars?: ListCityPublicChatroomsVariables): QueryRef<ListCityPublicChatroomsData, ListCityPublicChatroomsVariables>;
+}
+export const listCityPublicChatroomsRef: ListCityPublicChatroomsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listCityPublicChatroomsRef:
+```typescript
+const name = listCityPublicChatroomsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListCityPublicChatrooms` query has an optional argument of type `ListCityPublicChatroomsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListCityPublicChatroomsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that executing the `ListCityPublicChatrooms` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListCityPublicChatroomsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListCityPublicChatroomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    imageUrl?: string | null;
+    city?: {
+      name: string;
+      country: string;
+    };
+  } & Chatroom_Key)[];
+}
+```
+### Using `ListCityPublicChatrooms`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listCityPublicChatrooms, ListCityPublicChatroomsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListCityPublicChatrooms` query has an optional argument of type `ListCityPublicChatroomsVariables`:
+const listCityPublicChatroomsVars: ListCityPublicChatroomsVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listCityPublicChatrooms()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listCityPublicChatrooms(listCityPublicChatroomsVars);
+// Variables can be defined inline as well.
+const { data } = await listCityPublicChatrooms({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListCityPublicChatroomsVariables` argument.
+const { data } = await listCityPublicChatrooms();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listCityPublicChatrooms(dataConnect, listCityPublicChatroomsVars);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+listCityPublicChatrooms(listCityPublicChatroomsVars).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
+});
+```
+
+### Using `ListCityPublicChatrooms`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listCityPublicChatroomsRef, ListCityPublicChatroomsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListCityPublicChatrooms` query has an optional argument of type `ListCityPublicChatroomsVariables`:
+const listCityPublicChatroomsVars: ListCityPublicChatroomsVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listCityPublicChatroomsRef()` function to get a reference to the query.
+const ref = listCityPublicChatroomsRef(listCityPublicChatroomsVars);
+// Variables can be defined inline as well.
+const ref = listCityPublicChatroomsRef({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListCityPublicChatroomsVariables` argument.
+const ref = listCityPublicChatroomsRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listCityPublicChatroomsRef(dataConnect, listCityPublicChatroomsVars);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
