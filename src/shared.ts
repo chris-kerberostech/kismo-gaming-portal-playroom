@@ -76,6 +76,10 @@ export type Message =
 			type: "playroom-users-sync";
 			session: PlayroomUsersSessionInfo;
 			users: PlayroomUserProfile[];
+			presence: {
+				playerOneConnected: boolean;
+				playerTwoConnected: boolean;
+			};
 	  }
 	| {
 			type: "score4-two-player-state";

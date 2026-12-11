@@ -118,6 +118,12 @@ type AccessGateState =
 
 type RealtimeConnectionStatus = "connecting" | "connected" | "reconnecting" | "disconnected";
 type PortalGameMode = "single" | "two-player" | "spectator";
+type PlayerPresence = {
+	playerOneName: string;
+	playerTwoName: string;
+	playerOneConnected: boolean;
+	playerTwoConnected: boolean;
+};
 
 const SOUND_PREFERENCE_KEY = "score4-two-player-sound-on";
 
@@ -298,6 +304,7 @@ function PortalRealtime({
 	soundOn,
 	onConnectionStatusChange,
 	onTwoPlayerDetected,
+	onPlayerPresenceChange,
 }: {
 	room: string;
 	identity: BootstrapIdentity | null;
@@ -306,6 +313,7 @@ function PortalRealtime({
 	soundOn: boolean;
 	onConnectionStatusChange: (status: RealtimeConnectionStatus) => void;
 	onTwoPlayerDetected?: () => void;
+	onPlayerPresenceChange?: (presence: PlayerPresence | null) => void;
 }) {
 	const [name, setName] = useState("Player");
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -369,8 +377,20 @@ function PortalRealtime({
 			const message = JSON.parse(evt.data as string) as Message;
 
 			if (message.type === "playroom-users-sync") {
+				if (identity && message.session.playroomSessionId !== identity.playroomSessionId) return;
 				setSession(message.session);
 				setUsers(message.users);
+				if (message.presence) {
+					onPlayerPresenceChange?.({
+						playerOneName: message.users.find(
+							(user) => user.userId === message.session.playerOneUserId,
+						)?.name || "Player 1",
+						playerTwoName: message.users.find(
+							(user) => user.userId === message.session.playerTwoUserId,
+						)?.name || "Player 2",
+						...message.presence,
+					});
+				}
 				if (message.session.playerOneUserId && message.session.playerTwoUserId) {
 					onTwoPlayerDetected?.();
 				}
@@ -419,9 +439,11 @@ function PortalRealtime({
 			}
 		},
 		onClose: () => {
+			onPlayerPresenceChange?.(null);
 			onConnectionStatusChange(hasConnected ? "reconnecting" : "disconnected");
 		},
 		onError: () => {
+			onPlayerPresenceChange?.(null);
 			onConnectionStatusChange(hasConnected ? "reconnecting" : "disconnected");
 		},
 	});
@@ -632,6 +654,7 @@ function PortalAppSinglePlayer({
 
 function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) {
 	const [isChatOpen, setIsChatOpen] = useState(bootstrapOptions.chatOpen);
+	const [playerPresence, setPlayerPresence] = useState<PlayerPresence | null>(null);
 	const [soundOn, setSoundOn] = useState<boolean>(() => {
 		try {
 			const storedValue = window.localStorage.getItem(SOUND_PREFERENCE_KEY);
@@ -710,6 +733,17 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 				</div>
 			</header>
 
+			{playerPresence && connectionStatus === "connected" && (
+				<div className="portal-player-presence" aria-live="polite">
+					<span className={`portal-realtime-status status-${playerPresence.playerOneConnected ? "connected" : "disconnected"}`}>
+						{playerPresence.playerOneName === "Player 1" ? "Player 1" : `Player 1 (${playerPresence.playerOneName})`} {playerPresence.playerOneConnected ? "connected" : "disconnected"}
+					</span>
+					<span className={`portal-realtime-status status-${playerPresence.playerTwoConnected ? "connected" : "disconnected"}`}>
+						{playerPresence.playerTwoName === "Player 2" ? "Player 2" : `Player 2 (${playerPresence.playerTwoName})`} {playerPresence.playerTwoConnected ? "connected" : "disconnected"}
+					</span>
+				</div>
+			)}
+
 			<UserContextProvider>
 				<PortalRealtime
 					room={bootstrapOptions.room}
@@ -718,6 +752,7 @@ function PortalApp2Player({ identity }: { identity: BootstrapIdentity | null }) 
 					gameMode={gameMode}
 					soundOn={soundOn}
 					onConnectionStatusChange={setConnectionStatus}
+					onPlayerPresenceChange={setPlayerPresence}
 				/>
 			</UserContextProvider>
 		</div>

@@ -40,3 +40,9 @@ A live public deployment of this template is available at [https://durable-chat-
    ```bash
    npx wrangler tail
    ```
+
+## Player connection status
+
+In two-player and spectator modes, the playroom shows whether each player has an
+active realtime connection. A player remains connected while any of their
+playroom tabs is connected; a network interruption can delay detection.

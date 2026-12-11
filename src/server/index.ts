@@ -19,6 +19,7 @@ import {
 	type FirebaseEnv,
 	verifyPlayroomTokenAccessWithDataConnect,
 } from "./firebase";
+import { getPlayerPresence, type PlayerConnectionState } from "./player-presence";
 
 const AUTH_COOKIE_NAME = "kp_auth";
 const AUTH_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 4;
@@ -1043,7 +1044,7 @@ export class Chat extends Server<Env> {
 		});
 	}
 
-	broadcastUsersSync(playroomSessionId: string) {
+	broadcastUsersSync(playroomSessionId: string, excludedConnectionId?: string) {
 		const session =
 			this.loadUsersSession(playroomSessionId) ?? {
 				playroomSessionId,
@@ -1093,6 +1094,11 @@ export class Chat extends Server<Env> {
 				type: "playroom-users-sync",
 				session,
 				users,
+				presence: getPlayerPresence(
+					session,
+					this.getConnections<PlayerConnectionState>(),
+					excludedConnectionId,
+				),
 			} satisfies Message),
 		);
 	}
@@ -1233,9 +1239,12 @@ export class Chat extends Server<Env> {
 		);
 	}
 
-	onClose(connection: Connection) {
+	onClose(connection: Connection<PlayerConnectionState>) {
 		this.connectionUsers.delete(connection.id);
 		this.pendingScoreUpdates.delete(connection.id);
+		if (connection.state) {
+			this.broadcastUsersSync(connection.state.playroomSessionId, connection.id);
+		}
 	}
 
 	saveMessage(message: ChatMessage) {
@@ -1264,9 +1273,14 @@ export class Chat extends Server<Env> {
 		);
 	}
 
-	onMessage(connection: Connection, message: WSMessage) {
+	onMessage(connection: Connection<PlayerConnectionState>, message: WSMessage) {
 		const parsed = JSON.parse(message as string) as Message;
 		if (parsed.type === "playroom-users-register") {
+			connection.setState({
+				userId: this.normalizeUserId(parsed.userId),
+				playroomSessionId: parsed.playroomSessionId,
+				role: parsed.role,
+			});
 			this.connectionUsers.set(connection.id, {
 				userId: this.normalizeUserId(parsed.userId),
 				playroomSessionId: parsed.playroomSessionId,
@@ -1276,8 +1290,6 @@ export class Chat extends Server<Env> {
 				userId: parsed.userId,
 				playroomSessionId: parsed.playroomSessionId,
 			});
-			const users = this.listProfilesForSession(session);
-
 			const pendingScore = this.pendingScoreUpdates.get(connection.id);
 			if (typeof pendingScore === "number" && Number.isFinite(pendingScore)) {
 				this.pendingScoreUpdates.delete(connection.id);
@@ -1301,13 +1313,7 @@ export class Chat extends Server<Env> {
 				}
 			}
 
-			this.broadcast(
-				JSON.stringify({
-					type: "playroom-users-sync",
-					session,
-					users: this.listProfilesForSession(session),
-				} satisfies Message),
-			);
+			this.broadcastUsersSync(session.playroomSessionId);
 			return;
 		}
 

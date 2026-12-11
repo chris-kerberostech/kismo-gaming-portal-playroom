@@ -104,6 +104,25 @@ body {
 	justify-content: flex-end;
 }
 
+.portal-player-presence {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+}
+
+.portal-player-presence .portal-realtime-status {
+	max-width: 100%;
+	height: auto;
+	min-height: 2.25rem;
+	padding: 0.4rem 0.7rem;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.portal-player-presence .portal-realtime-status::before {
+	flex: 0 0 0.52rem;
+}
+
 .portal-header-actions button {
 	margin: 0;
 }
