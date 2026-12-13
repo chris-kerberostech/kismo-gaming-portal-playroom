@@ -14,6 +14,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListPublicChatrooms*](#listpublicchatrooms)
   - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
+  - [*GetUserDailyMessageCounts*](#getuserdailymessagecounts)
   - [*ListChatroomsByOwner*](#listchatroomsbyowner)
   - [*ListChatroomsByCity*](#listchatroomsbycity)
   - [*SearchCities*](#searchcities)
@@ -633,6 +634,118 @@ console.log(data.messages);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.messages);
+});
+```
+
+## GetUserDailyMessageCounts
+You can execute the `GetUserDailyMessageCounts` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getUserDailyMessageCounts(vars: GetUserDailyMessageCountsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+
+interface GetUserDailyMessageCountsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetUserDailyMessageCountsVariables): QueryRef<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+}
+export const getUserDailyMessageCountsRef: GetUserDailyMessageCountsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getUserDailyMessageCounts(dc: DataConnect, vars: GetUserDailyMessageCountsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+
+interface GetUserDailyMessageCountsRef {
+  ...
+  (dc: DataConnect, vars: GetUserDailyMessageCountsVariables): QueryRef<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+}
+export const getUserDailyMessageCountsRef: GetUserDailyMessageCountsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getUserDailyMessageCountsRef:
+```typescript
+const name = getUserDailyMessageCountsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetUserDailyMessageCounts` query requires an argument of type `GetUserDailyMessageCountsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetUserDailyMessageCountsVariables {
+  userId: UUIDString;
+  timeZone: string;
+}
+```
+### Return Type
+Recall that executing the `GetUserDailyMessageCounts` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetUserDailyMessageCountsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetUserDailyMessageCountsData {
+  dailyCounts?: unknown[] | null;
+}
+```
+### Using `GetUserDailyMessageCounts`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getUserDailyMessageCounts, GetUserDailyMessageCountsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `GetUserDailyMessageCounts` query requires an argument of type `GetUserDailyMessageCountsVariables`:
+const getUserDailyMessageCountsVars: GetUserDailyMessageCountsVariables = {
+  userId: ..., 
+  timeZone: ..., 
+};
+
+// Call the `getUserDailyMessageCounts()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getUserDailyMessageCounts(getUserDailyMessageCountsVars);
+// Variables can be defined inline as well.
+const { data } = await getUserDailyMessageCounts({ userId: ..., timeZone: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getUserDailyMessageCounts(dataConnect, getUserDailyMessageCountsVars);
+
+console.log(data.dailyCounts);
+
+// Or, you can use the `Promise` API.
+getUserDailyMessageCounts(getUserDailyMessageCountsVars).then((response) => {
+  const data = response.data;
+  console.log(data.dailyCounts);
+});
+```
+
+### Using `GetUserDailyMessageCounts`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getUserDailyMessageCountsRef, GetUserDailyMessageCountsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `GetUserDailyMessageCounts` query requires an argument of type `GetUserDailyMessageCountsVariables`:
+const getUserDailyMessageCountsVars: GetUserDailyMessageCountsVariables = {
+  userId: ..., 
+  timeZone: ..., 
+};
+
+// Call the `getUserDailyMessageCountsRef()` function to get a reference to the query.
+const ref = getUserDailyMessageCountsRef(getUserDailyMessageCountsVars);
+// Variables can be defined inline as well.
+const ref = getUserDailyMessageCountsRef({ userId: ..., timeZone: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getUserDailyMessageCountsRef(dataConnect, getUserDailyMessageCountsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.dailyCounts);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.dailyCounts);
 });
 ```
 

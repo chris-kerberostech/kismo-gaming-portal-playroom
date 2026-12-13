@@ -710,6 +710,21 @@ exports.getChatroomMessages = function getChatroomMessages(dcOrVars, varsOrOptio
 }
 ;
 
+const getUserDailyMessageCountsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetUserDailyMessageCounts', inputVars);
+}
+getUserDailyMessageCountsRef.operationName = 'GetUserDailyMessageCounts';
+exports.getUserDailyMessageCountsRef = getUserDailyMessageCountsRef;
+
+exports.getUserDailyMessageCounts = function getUserDailyMessageCounts(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getUserDailyMessageCountsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
 const listChatroomsByOwnerRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

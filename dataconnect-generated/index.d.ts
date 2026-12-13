@@ -460,6 +460,15 @@ export interface GetPlayroomSessionByPlayroomSessionIdVariables {
   playroomSessionId: string;
 }
 
+export interface GetUserDailyMessageCountsData {
+  dailyCounts?: unknown[] | null;
+}
+
+export interface GetUserDailyMessageCountsVariables {
+  userId: UUIDString;
+  timeZone: string;
+}
+
 export interface GetUserData {
   user?: {
     id: UUIDString;
@@ -1686,6 +1695,18 @@ export const getChatroomMessagesRef: GetChatroomMessagesRef;
 
 export function getChatroomMessages(vars: GetChatroomMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetChatroomMessagesData, GetChatroomMessagesVariables>;
 export function getChatroomMessages(dc: DataConnect, vars: GetChatroomMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetChatroomMessagesData, GetChatroomMessagesVariables>;
+
+interface GetUserDailyMessageCountsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetUserDailyMessageCountsVariables): QueryRef<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetUserDailyMessageCountsVariables): QueryRef<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+  operationName: string;
+}
+export const getUserDailyMessageCountsRef: GetUserDailyMessageCountsRef;
+
+export function getUserDailyMessageCounts(vars: GetUserDailyMessageCountsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
+export function getUserDailyMessageCounts(dc: DataConnect, vars: GetUserDailyMessageCountsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserDailyMessageCountsData, GetUserDailyMessageCountsVariables>;
 
 interface ListChatroomsByOwnerRef {
   /* Allow users to create refs without passing in DataConnect */
