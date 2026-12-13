@@ -304,8 +304,10 @@ export interface ListPublicChatroomsData {
     description?: string | null;
     imageAtribution?: string | null;
     owner: {
+      id: UUIDString;
       name: string;
-    };
+      imageUrl: string;
+    } & User_Key;
     city?: {
       name: string;
       country: string;
@@ -1678,6 +1680,11 @@ export interface ListMyChatroomsData {
       imageUrl?: string | null;
       description?: string | null;
       imageAtribution?: string | null;
+      owner: {
+        id: UUIDString;
+        name: string;
+        imageUrl: string;
+      } & User_Key;
     } & Chatroom_Key;
   })[];
 }
