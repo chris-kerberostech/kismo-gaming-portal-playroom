@@ -11,6 +11,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
+  - [*GetRoomGlobalStats*](#getroomglobalstats)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
   - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
@@ -51,6 +52,9 @@ This README will guide you through the process of using the generated JavaScript
   - [*CreateUser*](#createuser)
   - [*CreateChatroom*](#createchatroom)
   - [*JoinChatroom*](#joinchatroom)
+  - [*IncrementRoomGlobalStat*](#incrementroomglobalstat)
+  - [*RefreshRoomGlobalPeopleStat*](#refreshroomglobalpeoplestat)
+  - [*ReconcileRoomGlobalStats*](#reconcileroomglobalstats)
   - [*LeaveChatroom*](#leavechatroom)
   - [*SendMessage*](#sendmessage)
   - [*UpdateStatus*](#updatestatus)
@@ -251,6 +255,102 @@ console.log(data.user);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.user);
+});
+```
+
+## GetRoomGlobalStats
+You can execute the `GetRoomGlobalStats` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getRoomGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
+
+interface GetRoomGlobalStatsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetRoomGlobalStatsData, undefined>;
+}
+export const getRoomGlobalStatsRef: GetRoomGlobalStatsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getRoomGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
+
+interface GetRoomGlobalStatsRef {
+  ...
+  (dc: DataConnect): QueryRef<GetRoomGlobalStatsData, undefined>;
+}
+export const getRoomGlobalStatsRef: GetRoomGlobalStatsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getRoomGlobalStatsRef:
+```typescript
+const name = getRoomGlobalStatsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetRoomGlobalStats` query has no variables.
+### Return Type
+Recall that executing the `GetRoomGlobalStats` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetRoomGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetRoomGlobalStatsData {
+  roomGlobalStats: ({
+    label: string;
+    value: Int64String;
+    subtext?: string | null;
+    updatedAt?: TimestampString | null;
+  } & RoomGlobalStat_Key)[];
+}
+```
+### Using `GetRoomGlobalStats`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getRoomGlobalStats } from '@kismoportal-dataconnect/generated';
+
+
+// Call the `getRoomGlobalStats()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getRoomGlobalStats();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getRoomGlobalStats(dataConnect);
+
+console.log(data.roomGlobalStats);
+
+// Or, you can use the `Promise` API.
+getRoomGlobalStats().then((response) => {
+  const data = response.data;
+  console.log(data.roomGlobalStats);
+});
+```
+
+### Using `GetRoomGlobalStats`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getRoomGlobalStatsRef } from '@kismoportal-dataconnect/generated';
+
+
+// Call the `getRoomGlobalStatsRef()` function to get a reference to the query.
+const ref = getRoomGlobalStatsRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getRoomGlobalStatsRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.roomGlobalStats);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.roomGlobalStats);
 });
 ```
 
@@ -4867,6 +4967,321 @@ console.log(data.chatroomMember_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.chatroomMember_insert);
+});
+```
+
+## IncrementRoomGlobalStat
+You can execute the `IncrementRoomGlobalStat` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+incrementRoomGlobalStat(vars: IncrementRoomGlobalStatVariables): MutationPromise<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+
+interface IncrementRoomGlobalStatRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: IncrementRoomGlobalStatVariables): MutationRef<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+}
+export const incrementRoomGlobalStatRef: IncrementRoomGlobalStatRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+incrementRoomGlobalStat(dc: DataConnect, vars: IncrementRoomGlobalStatVariables): MutationPromise<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+
+interface IncrementRoomGlobalStatRef {
+  ...
+  (dc: DataConnect, vars: IncrementRoomGlobalStatVariables): MutationRef<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+}
+export const incrementRoomGlobalStatRef: IncrementRoomGlobalStatRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the incrementRoomGlobalStatRef:
+```typescript
+const name = incrementRoomGlobalStatRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `IncrementRoomGlobalStat` mutation requires an argument of type `IncrementRoomGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface IncrementRoomGlobalStatVariables {
+  chatroomId: UUIDString;
+  label: string;
+}
+```
+### Return Type
+Recall that executing the `IncrementRoomGlobalStat` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `IncrementRoomGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface IncrementRoomGlobalStatData {
+  _execute?: number | null;
+}
+```
+### Using `IncrementRoomGlobalStat`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, incrementRoomGlobalStat, IncrementRoomGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+
+// The `IncrementRoomGlobalStat` mutation requires an argument of type `IncrementRoomGlobalStatVariables`:
+const incrementRoomGlobalStatVars: IncrementRoomGlobalStatVariables = {
+  chatroomId: ..., 
+  label: ..., 
+};
+
+// Call the `incrementRoomGlobalStat()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await incrementRoomGlobalStat(incrementRoomGlobalStatVars);
+// Variables can be defined inline as well.
+const { data } = await incrementRoomGlobalStat({ chatroomId: ..., label: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await incrementRoomGlobalStat(dataConnect, incrementRoomGlobalStatVars);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+incrementRoomGlobalStat(incrementRoomGlobalStatVars).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `IncrementRoomGlobalStat`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, incrementRoomGlobalStatRef, IncrementRoomGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+
+// The `IncrementRoomGlobalStat` mutation requires an argument of type `IncrementRoomGlobalStatVariables`:
+const incrementRoomGlobalStatVars: IncrementRoomGlobalStatVariables = {
+  chatroomId: ..., 
+  label: ..., 
+};
+
+// Call the `incrementRoomGlobalStatRef()` function to get a reference to the mutation.
+const ref = incrementRoomGlobalStatRef(incrementRoomGlobalStatVars);
+// Variables can be defined inline as well.
+const ref = incrementRoomGlobalStatRef({ chatroomId: ..., label: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = incrementRoomGlobalStatRef(dataConnect, incrementRoomGlobalStatVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+## RefreshRoomGlobalPeopleStat
+You can execute the `RefreshRoomGlobalPeopleStat` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+refreshRoomGlobalPeopleStat(vars: RefreshRoomGlobalPeopleStatVariables): MutationPromise<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+
+interface RefreshRoomGlobalPeopleStatRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RefreshRoomGlobalPeopleStatVariables): MutationRef<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+}
+export const refreshRoomGlobalPeopleStatRef: RefreshRoomGlobalPeopleStatRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+refreshRoomGlobalPeopleStat(dc: DataConnect, vars: RefreshRoomGlobalPeopleStatVariables): MutationPromise<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+
+interface RefreshRoomGlobalPeopleStatRef {
+  ...
+  (dc: DataConnect, vars: RefreshRoomGlobalPeopleStatVariables): MutationRef<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+}
+export const refreshRoomGlobalPeopleStatRef: RefreshRoomGlobalPeopleStatRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the refreshRoomGlobalPeopleStatRef:
+```typescript
+const name = refreshRoomGlobalPeopleStatRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `RefreshRoomGlobalPeopleStat` mutation requires an argument of type `RefreshRoomGlobalPeopleStatVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface RefreshRoomGlobalPeopleStatVariables {
+  chatroomId: UUIDString;
+  label: string;
+}
+```
+### Return Type
+Recall that executing the `RefreshRoomGlobalPeopleStat` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `RefreshRoomGlobalPeopleStatData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface RefreshRoomGlobalPeopleStatData {
+  _execute?: number | null;
+}
+```
+### Using `RefreshRoomGlobalPeopleStat`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, refreshRoomGlobalPeopleStat, RefreshRoomGlobalPeopleStatVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RefreshRoomGlobalPeopleStat` mutation requires an argument of type `RefreshRoomGlobalPeopleStatVariables`:
+const refreshRoomGlobalPeopleStatVars: RefreshRoomGlobalPeopleStatVariables = {
+  chatroomId: ..., 
+  label: ..., 
+};
+
+// Call the `refreshRoomGlobalPeopleStat()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await refreshRoomGlobalPeopleStat(refreshRoomGlobalPeopleStatVars);
+// Variables can be defined inline as well.
+const { data } = await refreshRoomGlobalPeopleStat({ chatroomId: ..., label: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await refreshRoomGlobalPeopleStat(dataConnect, refreshRoomGlobalPeopleStatVars);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+refreshRoomGlobalPeopleStat(refreshRoomGlobalPeopleStatVars).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `RefreshRoomGlobalPeopleStat`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, refreshRoomGlobalPeopleStatRef, RefreshRoomGlobalPeopleStatVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RefreshRoomGlobalPeopleStat` mutation requires an argument of type `RefreshRoomGlobalPeopleStatVariables`:
+const refreshRoomGlobalPeopleStatVars: RefreshRoomGlobalPeopleStatVariables = {
+  chatroomId: ..., 
+  label: ..., 
+};
+
+// Call the `refreshRoomGlobalPeopleStatRef()` function to get a reference to the mutation.
+const ref = refreshRoomGlobalPeopleStatRef(refreshRoomGlobalPeopleStatVars);
+// Variables can be defined inline as well.
+const ref = refreshRoomGlobalPeopleStatRef({ chatroomId: ..., label: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = refreshRoomGlobalPeopleStatRef(dataConnect, refreshRoomGlobalPeopleStatVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+## ReconcileRoomGlobalStats
+You can execute the `ReconcileRoomGlobalStats` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+reconcileRoomGlobalStats(): MutationPromise<ReconcileRoomGlobalStatsData, undefined>;
+
+interface ReconcileRoomGlobalStatsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): MutationRef<ReconcileRoomGlobalStatsData, undefined>;
+}
+export const reconcileRoomGlobalStatsRef: ReconcileRoomGlobalStatsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+reconcileRoomGlobalStats(dc: DataConnect): MutationPromise<ReconcileRoomGlobalStatsData, undefined>;
+
+interface ReconcileRoomGlobalStatsRef {
+  ...
+  (dc: DataConnect): MutationRef<ReconcileRoomGlobalStatsData, undefined>;
+}
+export const reconcileRoomGlobalStatsRef: ReconcileRoomGlobalStatsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the reconcileRoomGlobalStatsRef:
+```typescript
+const name = reconcileRoomGlobalStatsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ReconcileRoomGlobalStats` mutation has no variables.
+### Return Type
+Recall that executing the `ReconcileRoomGlobalStats` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ReconcileRoomGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ReconcileRoomGlobalStatsData {
+  _execute?: number | null;
+}
+```
+### Using `ReconcileRoomGlobalStats`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, reconcileRoomGlobalStats } from '@kismoportal-dataconnect/generated';
+
+
+// Call the `reconcileRoomGlobalStats()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await reconcileRoomGlobalStats();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await reconcileRoomGlobalStats(dataConnect);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+reconcileRoomGlobalStats().then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `ReconcileRoomGlobalStats`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, reconcileRoomGlobalStatsRef } from '@kismoportal-dataconnect/generated';
+
+
+// Call the `reconcileRoomGlobalStatsRef()` function to get a reference to the mutation.
+const ref = reconcileRoomGlobalStatsRef();
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = reconcileRoomGlobalStatsRef(dataConnect);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
 });
 ```
 

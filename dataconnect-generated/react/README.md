@@ -18,6 +18,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
+  - [*GetRoomGlobalStats*](#getroomglobalstats)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
   - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
@@ -58,6 +59,9 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*CreateUser*](#createuser)
   - [*CreateChatroom*](#createchatroom)
   - [*JoinChatroom*](#joinchatroom)
+  - [*IncrementRoomGlobalStat*](#incrementroomglobalstat)
+  - [*RefreshRoomGlobalPeopleStat*](#refreshroomglobalpeoplestat)
+  - [*ReconcileRoomGlobalStats*](#reconcileroomglobalstats)
   - [*LeaveChatroom*](#leavechatroom)
   - [*SendMessage*](#sendmessage)
   - [*UpdateStatus*](#updatestatus)
@@ -274,6 +278,80 @@ export default function GetUserComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.user);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetRoomGlobalStats
+You can execute the `GetRoomGlobalStats` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetRoomGlobalStats(dc: DataConnect, options?: useDataConnectQueryOptions<GetRoomGlobalStatsData>): UseDataConnectQueryResult<GetRoomGlobalStatsData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetRoomGlobalStats(options?: useDataConnectQueryOptions<GetRoomGlobalStatsData>): UseDataConnectQueryResult<GetRoomGlobalStatsData, undefined>;
+```
+
+### Variables
+The `GetRoomGlobalStats` Query has no variables.
+### Return Type
+Recall that calling the `GetRoomGlobalStats` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetRoomGlobalStats` Query is of type `GetRoomGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetRoomGlobalStatsData {
+  roomGlobalStats: ({
+    label: string;
+    value: Int64String;
+    subtext?: string | null;
+    updatedAt?: TimestampString | null;
+  } & RoomGlobalStat_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetRoomGlobalStats`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@kismoportal-dataconnect/generated';
+import { useGetRoomGlobalStats } from '@kismoportal-dataconnect/generated/react'
+
+export default function GetRoomGlobalStatsComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetRoomGlobalStats();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetRoomGlobalStats(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetRoomGlobalStats(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetRoomGlobalStats(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.roomGlobalStats);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -3863,6 +3941,281 @@ export default function JoinChatroomComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.chatroomMember_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## IncrementRoomGlobalStat
+You can execute the `IncrementRoomGlobalStat` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useIncrementRoomGlobalStat(options?: useDataConnectMutationOptions<IncrementRoomGlobalStatData, FirebaseError, IncrementRoomGlobalStatVariables>): UseDataConnectMutationResult<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useIncrementRoomGlobalStat(dc: DataConnect, options?: useDataConnectMutationOptions<IncrementRoomGlobalStatData, FirebaseError, IncrementRoomGlobalStatVariables>): UseDataConnectMutationResult<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+```
+
+### Variables
+The `IncrementRoomGlobalStat` Mutation requires an argument of type `IncrementRoomGlobalStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface IncrementRoomGlobalStatVariables {
+  chatroomId: UUIDString;
+  label: string;
+}
+```
+### Return Type
+Recall that calling the `IncrementRoomGlobalStat` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `IncrementRoomGlobalStat` Mutation is of type `IncrementRoomGlobalStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface IncrementRoomGlobalStatData {
+  _execute?: number | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `IncrementRoomGlobalStat`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, IncrementRoomGlobalStatVariables } from '@kismoportal-dataconnect/generated';
+import { useIncrementRoomGlobalStat } from '@kismoportal-dataconnect/generated/react'
+
+export default function IncrementRoomGlobalStatComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useIncrementRoomGlobalStat();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useIncrementRoomGlobalStat(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useIncrementRoomGlobalStat(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useIncrementRoomGlobalStat(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useIncrementRoomGlobalStat` Mutation requires an argument of type `IncrementRoomGlobalStatVariables`:
+  const incrementRoomGlobalStatVars: IncrementRoomGlobalStatVariables = {
+    chatroomId: ..., 
+    label: ..., 
+  };
+  mutation.mutate(incrementRoomGlobalStatVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ chatroomId: ..., label: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(incrementRoomGlobalStatVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data._execute);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## RefreshRoomGlobalPeopleStat
+You can execute the `RefreshRoomGlobalPeopleStat` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useRefreshRoomGlobalPeopleStat(options?: useDataConnectMutationOptions<RefreshRoomGlobalPeopleStatData, FirebaseError, RefreshRoomGlobalPeopleStatVariables>): UseDataConnectMutationResult<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useRefreshRoomGlobalPeopleStat(dc: DataConnect, options?: useDataConnectMutationOptions<RefreshRoomGlobalPeopleStatData, FirebaseError, RefreshRoomGlobalPeopleStatVariables>): UseDataConnectMutationResult<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+```
+
+### Variables
+The `RefreshRoomGlobalPeopleStat` Mutation requires an argument of type `RefreshRoomGlobalPeopleStatVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface RefreshRoomGlobalPeopleStatVariables {
+  chatroomId: UUIDString;
+  label: string;
+}
+```
+### Return Type
+Recall that calling the `RefreshRoomGlobalPeopleStat` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `RefreshRoomGlobalPeopleStat` Mutation is of type `RefreshRoomGlobalPeopleStatData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface RefreshRoomGlobalPeopleStatData {
+  _execute?: number | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `RefreshRoomGlobalPeopleStat`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, RefreshRoomGlobalPeopleStatVariables } from '@kismoportal-dataconnect/generated';
+import { useRefreshRoomGlobalPeopleStat } from '@kismoportal-dataconnect/generated/react'
+
+export default function RefreshRoomGlobalPeopleStatComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useRefreshRoomGlobalPeopleStat();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useRefreshRoomGlobalPeopleStat(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRefreshRoomGlobalPeopleStat(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRefreshRoomGlobalPeopleStat(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useRefreshRoomGlobalPeopleStat` Mutation requires an argument of type `RefreshRoomGlobalPeopleStatVariables`:
+  const refreshRoomGlobalPeopleStatVars: RefreshRoomGlobalPeopleStatVariables = {
+    chatroomId: ..., 
+    label: ..., 
+  };
+  mutation.mutate(refreshRoomGlobalPeopleStatVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ chatroomId: ..., label: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(refreshRoomGlobalPeopleStatVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data._execute);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ReconcileRoomGlobalStats
+You can execute the `ReconcileRoomGlobalStats` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useReconcileRoomGlobalStats(options?: useDataConnectMutationOptions<ReconcileRoomGlobalStatsData, FirebaseError, void>): UseDataConnectMutationResult<ReconcileRoomGlobalStatsData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useReconcileRoomGlobalStats(dc: DataConnect, options?: useDataConnectMutationOptions<ReconcileRoomGlobalStatsData, FirebaseError, void>): UseDataConnectMutationResult<ReconcileRoomGlobalStatsData, undefined>;
+```
+
+### Variables
+The `ReconcileRoomGlobalStats` Mutation has no variables.
+### Return Type
+Recall that calling the `ReconcileRoomGlobalStats` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `ReconcileRoomGlobalStats` Mutation is of type `ReconcileRoomGlobalStatsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ReconcileRoomGlobalStatsData {
+  _execute?: number | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `ReconcileRoomGlobalStats`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@kismoportal-dataconnect/generated';
+import { useReconcileRoomGlobalStats } from '@kismoportal-dataconnect/generated/react'
+
+export default function ReconcileRoomGlobalStatsComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useReconcileRoomGlobalStats();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useReconcileRoomGlobalStats(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useReconcileRoomGlobalStats(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useReconcileRoomGlobalStats(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  mutation.mutate();
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  // Since this Mutation accepts no variables, you must pass `undefined` where you would normally pass the variables.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(undefined, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data._execute);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

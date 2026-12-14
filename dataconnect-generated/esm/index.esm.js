@@ -53,6 +53,42 @@ export function joinChatroom(dcOrVars, vars) {
   return executeMutation(joinChatroomRef(dcInstance, inputVars));
 }
 
+export const incrementRoomGlobalStatRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'IncrementRoomGlobalStat', inputVars);
+}
+incrementRoomGlobalStatRef.operationName = 'IncrementRoomGlobalStat';
+
+export function incrementRoomGlobalStat(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(incrementRoomGlobalStatRef(dcInstance, inputVars));
+}
+
+export const refreshRoomGlobalPeopleStatRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RefreshRoomGlobalPeopleStat', inputVars);
+}
+refreshRoomGlobalPeopleStatRef.operationName = 'RefreshRoomGlobalPeopleStat';
+
+export function refreshRoomGlobalPeopleStat(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(refreshRoomGlobalPeopleStatRef(dcInstance, inputVars));
+}
+
+export const reconcileRoomGlobalStatsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'ReconcileRoomGlobalStats');
+}
+reconcileRoomGlobalStatsRef.operationName = 'ReconcileRoomGlobalStats';
+
+export function reconcileRoomGlobalStats(dc) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dc, undefined);
+  return executeMutation(reconcileRoomGlobalStatsRef(dcInstance, inputVars));
+}
+
 export const leaveChatroomRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -568,6 +604,19 @@ export function getUser(dcOrVars, varsOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const getRoomGlobalStatsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetRoomGlobalStats');
+}
+getRoomGlobalStatsRef.operationName = 'GetRoomGlobalStats';
+
+export function getRoomGlobalStats(dcOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
+  return executeQuery(getRoomGlobalStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 
 export const listPublicChatroomsRef = (dcOrVars, vars) => {

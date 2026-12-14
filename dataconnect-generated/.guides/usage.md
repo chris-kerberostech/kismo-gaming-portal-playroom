@@ -12,7 +12,7 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useCreateUser, useCreateChatroom, useJoinChatroom, useLeaveChatroom, useSendMessage, useUpdateStatus, useUpdateUserImage, useUpdateUserName, useUpsertFriendWith, useSendFriendWithRequest } from '@kismoportal-dataconnect/generated/react';
+import { useCreateUser, useCreateChatroom, useJoinChatroom, useIncrementRoomGlobalStat, useRefreshRoomGlobalPeopleStat, useReconcileRoomGlobalStats, useLeaveChatroom, useSendMessage, useUpdateStatus, useUpdateUserImage } from '@kismoportal-dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useCreateUser(createUserVars);
@@ -21,6 +21,12 @@ const { data, isPending, isSuccess, isError, error } = useCreateChatroom(createC
 
 const { data, isPending, isSuccess, isError, error } = useJoinChatroom(joinChatroomVars);
 
+const { data, isPending, isSuccess, isError, error } = useIncrementRoomGlobalStat(incrementRoomGlobalStatVars);
+
+const { data, isPending, isSuccess, isError, error } = useRefreshRoomGlobalPeopleStat(refreshRoomGlobalPeopleStatVars);
+
+const { data, isPending, isSuccess, isError, error } = useReconcileRoomGlobalStats();
+
 const { data, isPending, isSuccess, isError, error } = useLeaveChatroom(leaveChatroomVars);
 
 const { data, isPending, isSuccess, isError, error } = useSendMessage(sendMessageVars);
@@ -28,12 +34,6 @@ const { data, isPending, isSuccess, isError, error } = useSendMessage(sendMessag
 const { data, isPending, isSuccess, isError, error } = useUpdateStatus(updateStatusVars);
 
 const { data, isPending, isSuccess, isError, error } = useUpdateUserImage(updateUserImageVars);
-
-const { data, isPending, isSuccess, isError, error } = useUpdateUserName(updateUserNameVars);
-
-const { data, isPending, isSuccess, isError, error } = useUpsertFriendWith(upsertFriendWithVars);
-
-const { data, isPending, isSuccess, isError, error } = useSendFriendWithRequest(sendFriendWithRequestVars);
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { createUser, createChatroom, joinChatroom, leaveChatroom, sendMessage, updateStatus, updateUserImage, updateUserName, upsertFriendWith, sendFriendWithRequest } from '@kismoportal-dataconnect/generated';
+import { createUser, createChatroom, joinChatroom, incrementRoomGlobalStat, refreshRoomGlobalPeopleStat, reconcileRoomGlobalStats, leaveChatroom, sendMessage, updateStatus, updateUserImage } from '@kismoportal-dataconnect/generated';
 
 
 // Operation CreateUser:  For variables, look at type CreateUserVars in ../index.d.ts
@@ -83,6 +83,15 @@ const { data } = await CreateChatroom(dataConnect, createChatroomVars);
 
 // Operation JoinChatroom:  For variables, look at type JoinChatroomVars in ../index.d.ts
 const { data } = await JoinChatroom(dataConnect, joinChatroomVars);
+
+// Operation IncrementRoomGlobalStat:  For variables, look at type IncrementRoomGlobalStatVars in ../index.d.ts
+const { data } = await IncrementRoomGlobalStat(dataConnect, incrementRoomGlobalStatVars);
+
+// Operation RefreshRoomGlobalPeopleStat:  For variables, look at type RefreshRoomGlobalPeopleStatVars in ../index.d.ts
+const { data } = await RefreshRoomGlobalPeopleStat(dataConnect, refreshRoomGlobalPeopleStatVars);
+
+// Operation ReconcileRoomGlobalStats: 
+const { data } = await ReconcileRoomGlobalStats(dataConnect);
 
 // Operation LeaveChatroom:  For variables, look at type LeaveChatroomVars in ../index.d.ts
 const { data } = await LeaveChatroom(dataConnect, leaveChatroomVars);
@@ -95,15 +104,6 @@ const { data } = await UpdateStatus(dataConnect, updateStatusVars);
 
 // Operation UpdateUserImage:  For variables, look at type UpdateUserImageVars in ../index.d.ts
 const { data } = await UpdateUserImage(dataConnect, updateUserImageVars);
-
-// Operation UpdateUserName:  For variables, look at type UpdateUserNameVars in ../index.d.ts
-const { data } = await UpdateUserName(dataConnect, updateUserNameVars);
-
-// Operation UpsertFriendWith:  For variables, look at type UpsertFriendWithVars in ../index.d.ts
-const { data } = await UpsertFriendWith(dataConnect, upsertFriendWithVars);
-
-// Operation SendFriendWithRequest:  For variables, look at type SendFriendWithRequestVars in ../index.d.ts
-const { data } = await SendFriendWithRequest(dataConnect, sendFriendWithRequestVars);
 
 
 ```

@@ -54,6 +54,12 @@ export interface ChatroomStat_Key {
   __typename?: 'ChatroomStat_Key';
 }
 
+export interface ChatroomTag_Key {
+  chatroomId: UUIDString;
+  tagId: UUIDString;
+  __typename?: 'ChatroomTag_Key';
+}
+
 export interface Chatroom_Key {
   id: UUIDString;
   __typename?: 'Chatroom_Key';
@@ -460,6 +466,15 @@ export interface GetPlayroomSessionByPlayroomSessionIdVariables {
   playroomSessionId: string;
 }
 
+export interface GetRoomGlobalStatsData {
+  roomGlobalStats: ({
+    label: string;
+    value: Int64String;
+    subtext?: string | null;
+    updatedAt?: TimestampString | null;
+  } & RoomGlobalStat_Key)[];
+}
+
 export interface GetUserDailyMessageCountsData {
   dailyCounts?: unknown[] | null;
 }
@@ -502,6 +517,15 @@ export interface IncrementChatroomStatVariables {
   label: string;
   delta: Int64String;
   subtextOnCreate?: string | null;
+}
+
+export interface IncrementRoomGlobalStatData {
+  _execute?: number | null;
+}
+
+export interface IncrementRoomGlobalStatVariables {
+  chatroomId: UUIDString;
+  label: string;
 }
 
 export interface InitializeChatroomStatsDefaultsData {
@@ -876,6 +900,10 @@ export interface PlayroomSession_Key {
   __typename?: 'PlayroomSession_Key';
 }
 
+export interface ReconcileRoomGlobalStatsData {
+  _execute?: number | null;
+}
+
 export interface RecordChatroomVisitData {
   userChatroomVisit_upsert: UserChatroomVisit_Key;
 }
@@ -886,6 +914,15 @@ export interface RecordChatroomVisitVariables {
   visitedAt: TimestampString;
 }
 
+export interface RefreshRoomGlobalPeopleStatData {
+  _execute?: number | null;
+}
+
+export interface RefreshRoomGlobalPeopleStatVariables {
+  chatroomId: UUIDString;
+  label: string;
+}
+
 export interface RejectFriendWithRequestBidirectionalData {
   _execute?: number | null;
 }
@@ -893,6 +930,16 @@ export interface RejectFriendWithRequestBidirectionalData {
 export interface RejectFriendWithRequestBidirectionalVariables {
   userAId: UUIDString;
   userBId: UUIDString;
+}
+
+export interface RoomGlobalStat_Key {
+  label: string;
+  __typename?: 'RoomGlobalStat_Key';
+}
+
+export interface RoomTag_Key {
+  id: UUIDString;
+  __typename?: 'RoomTag_Key';
 }
 
 export interface SearchCitiesData {
@@ -1143,6 +1190,42 @@ export const joinChatroomRef: JoinChatroomRef;
 
 export function joinChatroom(vars: JoinChatroomVariables): MutationPromise<JoinChatroomData, JoinChatroomVariables>;
 export function joinChatroom(dc: DataConnect, vars: JoinChatroomVariables): MutationPromise<JoinChatroomData, JoinChatroomVariables>;
+
+interface IncrementRoomGlobalStatRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: IncrementRoomGlobalStatVariables): MutationRef<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: IncrementRoomGlobalStatVariables): MutationRef<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+  operationName: string;
+}
+export const incrementRoomGlobalStatRef: IncrementRoomGlobalStatRef;
+
+export function incrementRoomGlobalStat(vars: IncrementRoomGlobalStatVariables): MutationPromise<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+export function incrementRoomGlobalStat(dc: DataConnect, vars: IncrementRoomGlobalStatVariables): MutationPromise<IncrementRoomGlobalStatData, IncrementRoomGlobalStatVariables>;
+
+interface RefreshRoomGlobalPeopleStatRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RefreshRoomGlobalPeopleStatVariables): MutationRef<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RefreshRoomGlobalPeopleStatVariables): MutationRef<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+  operationName: string;
+}
+export const refreshRoomGlobalPeopleStatRef: RefreshRoomGlobalPeopleStatRef;
+
+export function refreshRoomGlobalPeopleStat(vars: RefreshRoomGlobalPeopleStatVariables): MutationPromise<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+export function refreshRoomGlobalPeopleStat(dc: DataConnect, vars: RefreshRoomGlobalPeopleStatVariables): MutationPromise<RefreshRoomGlobalPeopleStatData, RefreshRoomGlobalPeopleStatVariables>;
+
+interface ReconcileRoomGlobalStatsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): MutationRef<ReconcileRoomGlobalStatsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): MutationRef<ReconcileRoomGlobalStatsData, undefined>;
+  operationName: string;
+}
+export const reconcileRoomGlobalStatsRef: ReconcileRoomGlobalStatsRef;
+
+export function reconcileRoomGlobalStats(): MutationPromise<ReconcileRoomGlobalStatsData, undefined>;
+export function reconcileRoomGlobalStats(dc: DataConnect): MutationPromise<ReconcileRoomGlobalStatsData, undefined>;
 
 interface LeaveChatroomRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1659,6 +1742,18 @@ export const getUserRef: GetUserRef;
 
 export function getUser(vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
 export function getUser(dc: DataConnect, vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+
+interface GetRoomGlobalStatsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetRoomGlobalStatsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetRoomGlobalStatsData, undefined>;
+  operationName: string;
+}
+export const getRoomGlobalStatsRef: GetRoomGlobalStatsRef;
+
+export function getRoomGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
+export function getRoomGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
 
 interface ListPublicChatroomsRef {
   /* Allow users to create refs without passing in DataConnect */

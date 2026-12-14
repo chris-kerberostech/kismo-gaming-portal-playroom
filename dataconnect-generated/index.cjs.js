@@ -62,6 +62,48 @@ exports.joinChatroom = function joinChatroom(dcOrVars, vars) {
 }
 ;
 
+const incrementRoomGlobalStatRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'IncrementRoomGlobalStat', inputVars);
+}
+incrementRoomGlobalStatRef.operationName = 'IncrementRoomGlobalStat';
+exports.incrementRoomGlobalStatRef = incrementRoomGlobalStatRef;
+
+exports.incrementRoomGlobalStat = function incrementRoomGlobalStat(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(incrementRoomGlobalStatRef(dcInstance, inputVars));
+}
+;
+
+const refreshRoomGlobalPeopleStatRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RefreshRoomGlobalPeopleStat', inputVars);
+}
+refreshRoomGlobalPeopleStatRef.operationName = 'RefreshRoomGlobalPeopleStat';
+exports.refreshRoomGlobalPeopleStatRef = refreshRoomGlobalPeopleStatRef;
+
+exports.refreshRoomGlobalPeopleStat = function refreshRoomGlobalPeopleStat(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(refreshRoomGlobalPeopleStatRef(dcInstance, inputVars));
+}
+;
+
+const reconcileRoomGlobalStatsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'ReconcileRoomGlobalStats');
+}
+reconcileRoomGlobalStatsRef.operationName = 'ReconcileRoomGlobalStats';
+exports.reconcileRoomGlobalStatsRef = reconcileRoomGlobalStatsRef;
+
+exports.reconcileRoomGlobalStats = function reconcileRoomGlobalStats(dc) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dc, undefined);
+  return executeMutation(reconcileRoomGlobalStatsRef(dcInstance, inputVars));
+}
+;
+
 const leaveChatroomRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -662,6 +704,21 @@ exports.getUser = function getUser(dcOrVars, varsOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getRoomGlobalStatsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetRoomGlobalStats');
+}
+getRoomGlobalStatsRef.operationName = 'GetRoomGlobalStats';
+exports.getRoomGlobalStatsRef = getRoomGlobalStatsRef;
+
+exports.getRoomGlobalStats = function getRoomGlobalStats(dcOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
+  return executeQuery(getRoomGlobalStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 
