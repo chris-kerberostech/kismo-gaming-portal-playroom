@@ -12,12 +12,18 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useCreateUser, useCreateChatroom, useJoinChatroom, useIncrementRoomGlobalStat, useRefreshRoomGlobalPeopleStat, useReconcileRoomGlobalStats, useLeaveChatroom, useSendMessage, useUpdateStatus, useUpdateUserImage } from '@kismoportal-dataconnect/generated/react';
+import { useCreateUser, useCreateChatroom, useCreateTaggedRoom, useRefreshRoomTagMembers, useRecordRoomTagAccess, useJoinChatroom, useIncrementRoomGlobalStat, useRefreshRoomGlobalPeopleStat, useReconcileRoomGlobalStats, useLeaveChatroom } from '@kismoportal-dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useCreateUser(createUserVars);
 
 const { data, isPending, isSuccess, isError, error } = useCreateChatroom(createChatroomVars);
+
+const { data, isPending, isSuccess, isError, error } = useCreateTaggedRoom(createTaggedRoomVars);
+
+const { data, isPending, isSuccess, isError, error } = useRefreshRoomTagMembers(refreshRoomTagMembersVars);
+
+const { data, isPending, isSuccess, isError, error } = useRecordRoomTagAccess(recordRoomTagAccessVars);
 
 const { data, isPending, isSuccess, isError, error } = useJoinChatroom(joinChatroomVars);
 
@@ -28,12 +34,6 @@ const { data, isPending, isSuccess, isError, error } = useRefreshRoomGlobalPeopl
 const { data, isPending, isSuccess, isError, error } = useReconcileRoomGlobalStats();
 
 const { data, isPending, isSuccess, isError, error } = useLeaveChatroom(leaveChatroomVars);
-
-const { data, isPending, isSuccess, isError, error } = useSendMessage(sendMessageVars);
-
-const { data, isPending, isSuccess, isError, error } = useUpdateStatus(updateStatusVars);
-
-const { data, isPending, isSuccess, isError, error } = useUpdateUserImage(updateUserImageVars);
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { createUser, createChatroom, joinChatroom, incrementRoomGlobalStat, refreshRoomGlobalPeopleStat, reconcileRoomGlobalStats, leaveChatroom, sendMessage, updateStatus, updateUserImage } from '@kismoportal-dataconnect/generated';
+import { createUser, createChatroom, createTaggedRoom, refreshRoomTagMembers, recordRoomTagAccess, joinChatroom, incrementRoomGlobalStat, refreshRoomGlobalPeopleStat, reconcileRoomGlobalStats, leaveChatroom } from '@kismoportal-dataconnect/generated';
 
 
 // Operation CreateUser:  For variables, look at type CreateUserVars in ../index.d.ts
@@ -80,6 +80,15 @@ const { data } = await CreateUser(dataConnect, createUserVars);
 
 // Operation CreateChatroom:  For variables, look at type CreateChatroomVars in ../index.d.ts
 const { data } = await CreateChatroom(dataConnect, createChatroomVars);
+
+// Operation CreateTaggedRoom:  For variables, look at type CreateTaggedRoomVars in ../index.d.ts
+const { data } = await CreateTaggedRoom(dataConnect, createTaggedRoomVars);
+
+// Operation RefreshRoomTagMembers:  For variables, look at type RefreshRoomTagMembersVars in ../index.d.ts
+const { data } = await RefreshRoomTagMembers(dataConnect, refreshRoomTagMembersVars);
+
+// Operation RecordRoomTagAccess:  For variables, look at type RecordRoomTagAccessVars in ../index.d.ts
+const { data } = await RecordRoomTagAccess(dataConnect, recordRoomTagAccessVars);
 
 // Operation JoinChatroom:  For variables, look at type JoinChatroomVars in ../index.d.ts
 const { data } = await JoinChatroom(dataConnect, joinChatroomVars);
@@ -95,15 +104,6 @@ const { data } = await ReconcileRoomGlobalStats(dataConnect);
 
 // Operation LeaveChatroom:  For variables, look at type LeaveChatroomVars in ../index.d.ts
 const { data } = await LeaveChatroom(dataConnect, leaveChatroomVars);
-
-// Operation SendMessage:  For variables, look at type SendMessageVars in ../index.d.ts
-const { data } = await SendMessage(dataConnect, sendMessageVars);
-
-// Operation UpdateStatus:  For variables, look at type UpdateStatusVars in ../index.d.ts
-const { data } = await UpdateStatus(dataConnect, updateStatusVars);
-
-// Operation UpdateUserImage:  For variables, look at type UpdateUserImageVars in ../index.d.ts
-const { data } = await UpdateUserImage(dataConnect, updateUserImageVars);
 
 
 ```

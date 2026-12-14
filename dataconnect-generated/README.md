@@ -12,6 +12,10 @@ This README will guide you through the process of using the generated JavaScript
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
   - [*GetRoomGlobalStats*](#getroomglobalstats)
+  - [*ListRoomTagsByPrefix*](#listroomtagsbyprefix)
+  - [*SearchRoomTags*](#searchroomtags)
+  - [*ListPublicInterestRooms*](#listpublicinterestrooms)
+  - [*ListPublicInterestRoomsByTag*](#listpublicinterestroomsbytag)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
   - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
@@ -51,6 +55,9 @@ This README will guide you through the process of using the generated JavaScript
 - [**Mutations**](#mutations)
   - [*CreateUser*](#createuser)
   - [*CreateChatroom*](#createchatroom)
+  - [*CreateTaggedRoom*](#createtaggedroom)
+  - [*RefreshRoomTagMembers*](#refreshroomtagmembers)
+  - [*RecordRoomTagAccess*](#recordroomtagaccess)
   - [*JoinChatroom*](#joinchatroom)
   - [*IncrementRoomGlobalStat*](#incrementroomglobalstat)
   - [*RefreshRoomGlobalPeopleStat*](#refreshroomglobalpeoplestat)
@@ -351,6 +358,493 @@ console.log(data.roomGlobalStats);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.roomGlobalStats);
+});
+```
+
+## ListRoomTagsByPrefix
+You can execute the `ListRoomTagsByPrefix` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listRoomTagsByPrefix(vars: ListRoomTagsByPrefixVariables, options?: ExecuteQueryOptions): QueryPromise<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+
+interface ListRoomTagsByPrefixRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListRoomTagsByPrefixVariables): QueryRef<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+}
+export const listRoomTagsByPrefixRef: ListRoomTagsByPrefixRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listRoomTagsByPrefix(dc: DataConnect, vars: ListRoomTagsByPrefixVariables, options?: ExecuteQueryOptions): QueryPromise<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+
+interface ListRoomTagsByPrefixRef {
+  ...
+  (dc: DataConnect, vars: ListRoomTagsByPrefixVariables): QueryRef<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+}
+export const listRoomTagsByPrefixRef: ListRoomTagsByPrefixRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listRoomTagsByPrefixRef:
+```typescript
+const name = listRoomTagsByPrefixRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListRoomTagsByPrefix` query requires an argument of type `ListRoomTagsByPrefixVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListRoomTagsByPrefixVariables {
+  prefix: string;
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that executing the `ListRoomTagsByPrefix` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListRoomTagsByPrefixData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListRoomTagsByPrefixData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+```
+### Using `ListRoomTagsByPrefix`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listRoomTagsByPrefix, ListRoomTagsByPrefixVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListRoomTagsByPrefix` query requires an argument of type `ListRoomTagsByPrefixVariables`:
+const listRoomTagsByPrefixVars: ListRoomTagsByPrefixVariables = {
+  prefix: ..., 
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listRoomTagsByPrefix()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listRoomTagsByPrefix(listRoomTagsByPrefixVars);
+// Variables can be defined inline as well.
+const { data } = await listRoomTagsByPrefix({ prefix: ..., limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listRoomTagsByPrefix(dataConnect, listRoomTagsByPrefixVars);
+
+console.log(data.roomTags);
+
+// Or, you can use the `Promise` API.
+listRoomTagsByPrefix(listRoomTagsByPrefixVars).then((response) => {
+  const data = response.data;
+  console.log(data.roomTags);
+});
+```
+
+### Using `ListRoomTagsByPrefix`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listRoomTagsByPrefixRef, ListRoomTagsByPrefixVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListRoomTagsByPrefix` query requires an argument of type `ListRoomTagsByPrefixVariables`:
+const listRoomTagsByPrefixVars: ListRoomTagsByPrefixVariables = {
+  prefix: ..., 
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listRoomTagsByPrefixRef()` function to get a reference to the query.
+const ref = listRoomTagsByPrefixRef(listRoomTagsByPrefixVars);
+// Variables can be defined inline as well.
+const ref = listRoomTagsByPrefixRef({ prefix: ..., limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listRoomTagsByPrefixRef(dataConnect, listRoomTagsByPrefixVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.roomTags);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.roomTags);
+});
+```
+
+## SearchRoomTags
+You can execute the `SearchRoomTags` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+searchRoomTags(vars: SearchRoomTagsVariables, options?: ExecuteQueryOptions): QueryPromise<SearchRoomTagsData, SearchRoomTagsVariables>;
+
+interface SearchRoomTagsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: SearchRoomTagsVariables): QueryRef<SearchRoomTagsData, SearchRoomTagsVariables>;
+}
+export const searchRoomTagsRef: SearchRoomTagsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+searchRoomTags(dc: DataConnect, vars: SearchRoomTagsVariables, options?: ExecuteQueryOptions): QueryPromise<SearchRoomTagsData, SearchRoomTagsVariables>;
+
+interface SearchRoomTagsRef {
+  ...
+  (dc: DataConnect, vars: SearchRoomTagsVariables): QueryRef<SearchRoomTagsData, SearchRoomTagsVariables>;
+}
+export const searchRoomTagsRef: SearchRoomTagsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the searchRoomTagsRef:
+```typescript
+const name = searchRoomTagsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `SearchRoomTags` query requires an argument of type `SearchRoomTagsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface SearchRoomTagsVariables {
+  pattern: string;
+}
+```
+### Return Type
+Recall that executing the `SearchRoomTags` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `SearchRoomTagsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface SearchRoomTagsData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+```
+### Using `SearchRoomTags`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, searchRoomTags, SearchRoomTagsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `SearchRoomTags` query requires an argument of type `SearchRoomTagsVariables`:
+const searchRoomTagsVars: SearchRoomTagsVariables = {
+  pattern: ..., 
+};
+
+// Call the `searchRoomTags()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await searchRoomTags(searchRoomTagsVars);
+// Variables can be defined inline as well.
+const { data } = await searchRoomTags({ pattern: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await searchRoomTags(dataConnect, searchRoomTagsVars);
+
+console.log(data.roomTags);
+
+// Or, you can use the `Promise` API.
+searchRoomTags(searchRoomTagsVars).then((response) => {
+  const data = response.data;
+  console.log(data.roomTags);
+});
+```
+
+### Using `SearchRoomTags`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, searchRoomTagsRef, SearchRoomTagsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `SearchRoomTags` query requires an argument of type `SearchRoomTagsVariables`:
+const searchRoomTagsVars: SearchRoomTagsVariables = {
+  pattern: ..., 
+};
+
+// Call the `searchRoomTagsRef()` function to get a reference to the query.
+const ref = searchRoomTagsRef(searchRoomTagsVars);
+// Variables can be defined inline as well.
+const ref = searchRoomTagsRef({ pattern: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = searchRoomTagsRef(dataConnect, searchRoomTagsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.roomTags);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.roomTags);
+});
+```
+
+## ListPublicInterestRooms
+You can execute the `ListPublicInterestRooms` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listPublicInterestRooms(vars: ListPublicInterestRoomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+
+interface ListPublicInterestRoomsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListPublicInterestRoomsVariables): QueryRef<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+}
+export const listPublicInterestRoomsRef: ListPublicInterestRoomsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listPublicInterestRooms(dc: DataConnect, vars: ListPublicInterestRoomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+
+interface ListPublicInterestRoomsRef {
+  ...
+  (dc: DataConnect, vars: ListPublicInterestRoomsVariables): QueryRef<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+}
+export const listPublicInterestRoomsRef: ListPublicInterestRoomsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listPublicInterestRoomsRef:
+```typescript
+const name = listPublicInterestRoomsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListPublicInterestRooms` query requires an argument of type `ListPublicInterestRoomsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListPublicInterestRoomsVariables {
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that executing the `ListPublicInterestRooms` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListPublicInterestRoomsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListPublicInterestRoomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+```
+### Using `ListPublicInterestRooms`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listPublicInterestRooms, ListPublicInterestRoomsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListPublicInterestRooms` query requires an argument of type `ListPublicInterestRoomsVariables`:
+const listPublicInterestRoomsVars: ListPublicInterestRoomsVariables = {
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listPublicInterestRooms()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listPublicInterestRooms(listPublicInterestRoomsVars);
+// Variables can be defined inline as well.
+const { data } = await listPublicInterestRooms({ limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listPublicInterestRooms(dataConnect, listPublicInterestRoomsVars);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+listPublicInterestRooms(listPublicInterestRoomsVars).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
+});
+```
+
+### Using `ListPublicInterestRooms`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listPublicInterestRoomsRef, ListPublicInterestRoomsVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListPublicInterestRooms` query requires an argument of type `ListPublicInterestRoomsVariables`:
+const listPublicInterestRoomsVars: ListPublicInterestRoomsVariables = {
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listPublicInterestRoomsRef()` function to get a reference to the query.
+const ref = listPublicInterestRoomsRef(listPublicInterestRoomsVars);
+// Variables can be defined inline as well.
+const ref = listPublicInterestRoomsRef({ limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listPublicInterestRoomsRef(dataConnect, listPublicInterestRoomsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
+});
+```
+
+## ListPublicInterestRoomsByTag
+You can execute the `ListPublicInterestRoomsByTag` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listPublicInterestRoomsByTag(vars: ListPublicInterestRoomsByTagVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+
+interface ListPublicInterestRoomsByTagRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListPublicInterestRoomsByTagVariables): QueryRef<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+}
+export const listPublicInterestRoomsByTagRef: ListPublicInterestRoomsByTagRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listPublicInterestRoomsByTag(dc: DataConnect, vars: ListPublicInterestRoomsByTagVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+
+interface ListPublicInterestRoomsByTagRef {
+  ...
+  (dc: DataConnect, vars: ListPublicInterestRoomsByTagVariables): QueryRef<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+}
+export const listPublicInterestRoomsByTagRef: ListPublicInterestRoomsByTagRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listPublicInterestRoomsByTagRef:
+```typescript
+const name = listPublicInterestRoomsByTagRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListPublicInterestRoomsByTag` query requires an argument of type `ListPublicInterestRoomsByTagVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListPublicInterestRoomsByTagVariables {
+  tagId: UUIDString;
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that executing the `ListPublicInterestRoomsByTag` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListPublicInterestRoomsByTagData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListPublicInterestRoomsByTagData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+```
+### Using `ListPublicInterestRoomsByTag`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listPublicInterestRoomsByTag, ListPublicInterestRoomsByTagVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListPublicInterestRoomsByTag` query requires an argument of type `ListPublicInterestRoomsByTagVariables`:
+const listPublicInterestRoomsByTagVars: ListPublicInterestRoomsByTagVariables = {
+  tagId: ..., 
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listPublicInterestRoomsByTag()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listPublicInterestRoomsByTag(listPublicInterestRoomsByTagVars);
+// Variables can be defined inline as well.
+const { data } = await listPublicInterestRoomsByTag({ tagId: ..., limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listPublicInterestRoomsByTag(dataConnect, listPublicInterestRoomsByTagVars);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+listPublicInterestRoomsByTag(listPublicInterestRoomsByTagVars).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
+});
+```
+
+### Using `ListPublicInterestRoomsByTag`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listPublicInterestRoomsByTagRef, ListPublicInterestRoomsByTagVariables } from '@kismoportal-dataconnect/generated';
+
+// The `ListPublicInterestRoomsByTag` query requires an argument of type `ListPublicInterestRoomsByTagVariables`:
+const listPublicInterestRoomsByTagVars: ListPublicInterestRoomsByTagVariables = {
+  tagId: ..., 
+  limit: ..., 
+  offset: ..., 
+};
+
+// Call the `listPublicInterestRoomsByTagRef()` function to get a reference to the query.
+const ref = listPublicInterestRoomsByTagRef(listPublicInterestRoomsByTagVars);
+// Variables can be defined inline as well.
+const ref = listPublicInterestRoomsByTagRef({ tagId: ..., limit: ..., offset: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listPublicInterestRoomsByTagRef(dataConnect, listPublicInterestRoomsByTagVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.chatrooms);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.chatrooms);
 });
 ```
 
@@ -4855,6 +5349,371 @@ console.log(data.chatroom_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.chatroom_insert);
+});
+```
+
+## CreateTaggedRoom
+You can execute the `CreateTaggedRoom` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createTaggedRoom(vars: CreateTaggedRoomVariables): MutationPromise<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+
+interface CreateTaggedRoomRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateTaggedRoomVariables): MutationRef<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+}
+export const createTaggedRoomRef: CreateTaggedRoomRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createTaggedRoom(dc: DataConnect, vars: CreateTaggedRoomVariables): MutationPromise<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+
+interface CreateTaggedRoomRef {
+  ...
+  (dc: DataConnect, vars: CreateTaggedRoomVariables): MutationRef<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+}
+export const createTaggedRoomRef: CreateTaggedRoomRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createTaggedRoomRef:
+```typescript
+const name = createTaggedRoomRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateTaggedRoom` mutation requires an argument of type `CreateTaggedRoomVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateTaggedRoomVariables {
+  id: UUIDString;
+  ownerId: UUIDString;
+  name: string;
+  description?: string | null;
+  tag1: UUIDString;
+  tag2: UUIDString;
+  tag3: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `CreateTaggedRoom` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateTaggedRoomData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateTaggedRoomData {
+  chatroom_insert: Chatroom_Key;
+  tag1?: RoomTag_Key | null;
+  tag2?: RoomTag_Key | null;
+  tag3?: RoomTag_Key | null;
+  roomGlobalStat_update?: RoomGlobalStat_Key | null;
+}
+```
+### Using `CreateTaggedRoom`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createTaggedRoom, CreateTaggedRoomVariables } from '@kismoportal-dataconnect/generated';
+
+// The `CreateTaggedRoom` mutation requires an argument of type `CreateTaggedRoomVariables`:
+const createTaggedRoomVars: CreateTaggedRoomVariables = {
+  id: ..., 
+  ownerId: ..., 
+  name: ..., 
+  description: ..., // optional
+  tag1: ..., 
+  tag2: ..., 
+  tag3: ..., 
+};
+
+// Call the `createTaggedRoom()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createTaggedRoom(createTaggedRoomVars);
+// Variables can be defined inline as well.
+const { data } = await createTaggedRoom({ id: ..., ownerId: ..., name: ..., description: ..., tag1: ..., tag2: ..., tag3: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createTaggedRoom(dataConnect, createTaggedRoomVars);
+
+console.log(data.chatroom_insert);
+console.log(data.tag1);
+console.log(data.tag2);
+console.log(data.tag3);
+console.log(data.roomGlobalStat_update);
+
+// Or, you can use the `Promise` API.
+createTaggedRoom(createTaggedRoomVars).then((response) => {
+  const data = response.data;
+  console.log(data.chatroom_insert);
+  console.log(data.tag1);
+  console.log(data.tag2);
+  console.log(data.tag3);
+  console.log(data.roomGlobalStat_update);
+});
+```
+
+### Using `CreateTaggedRoom`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createTaggedRoomRef, CreateTaggedRoomVariables } from '@kismoportal-dataconnect/generated';
+
+// The `CreateTaggedRoom` mutation requires an argument of type `CreateTaggedRoomVariables`:
+const createTaggedRoomVars: CreateTaggedRoomVariables = {
+  id: ..., 
+  ownerId: ..., 
+  name: ..., 
+  description: ..., // optional
+  tag1: ..., 
+  tag2: ..., 
+  tag3: ..., 
+};
+
+// Call the `createTaggedRoomRef()` function to get a reference to the mutation.
+const ref = createTaggedRoomRef(createTaggedRoomVars);
+// Variables can be defined inline as well.
+const ref = createTaggedRoomRef({ id: ..., ownerId: ..., name: ..., description: ..., tag1: ..., tag2: ..., tag3: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createTaggedRoomRef(dataConnect, createTaggedRoomVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.chatroom_insert);
+console.log(data.tag1);
+console.log(data.tag2);
+console.log(data.tag3);
+console.log(data.roomGlobalStat_update);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.chatroom_insert);
+  console.log(data.tag1);
+  console.log(data.tag2);
+  console.log(data.tag3);
+  console.log(data.roomGlobalStat_update);
+});
+```
+
+## RefreshRoomTagMembers
+You can execute the `RefreshRoomTagMembers` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+refreshRoomTagMembers(vars: RefreshRoomTagMembersVariables): MutationPromise<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+
+interface RefreshRoomTagMembersRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RefreshRoomTagMembersVariables): MutationRef<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+}
+export const refreshRoomTagMembersRef: RefreshRoomTagMembersRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+refreshRoomTagMembers(dc: DataConnect, vars: RefreshRoomTagMembersVariables): MutationPromise<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+
+interface RefreshRoomTagMembersRef {
+  ...
+  (dc: DataConnect, vars: RefreshRoomTagMembersVariables): MutationRef<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+}
+export const refreshRoomTagMembersRef: RefreshRoomTagMembersRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the refreshRoomTagMembersRef:
+```typescript
+const name = refreshRoomTagMembersRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `RefreshRoomTagMembers` mutation requires an argument of type `RefreshRoomTagMembersVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface RefreshRoomTagMembersVariables {
+  chatroomId: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `RefreshRoomTagMembers` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `RefreshRoomTagMembersData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface RefreshRoomTagMembersData {
+  _execute?: number | null;
+}
+```
+### Using `RefreshRoomTagMembers`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, refreshRoomTagMembers, RefreshRoomTagMembersVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RefreshRoomTagMembers` mutation requires an argument of type `RefreshRoomTagMembersVariables`:
+const refreshRoomTagMembersVars: RefreshRoomTagMembersVariables = {
+  chatroomId: ..., 
+};
+
+// Call the `refreshRoomTagMembers()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await refreshRoomTagMembers(refreshRoomTagMembersVars);
+// Variables can be defined inline as well.
+const { data } = await refreshRoomTagMembers({ chatroomId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await refreshRoomTagMembers(dataConnect, refreshRoomTagMembersVars);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+refreshRoomTagMembers(refreshRoomTagMembersVars).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `RefreshRoomTagMembers`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, refreshRoomTagMembersRef, RefreshRoomTagMembersVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RefreshRoomTagMembers` mutation requires an argument of type `RefreshRoomTagMembersVariables`:
+const refreshRoomTagMembersVars: RefreshRoomTagMembersVariables = {
+  chatroomId: ..., 
+};
+
+// Call the `refreshRoomTagMembersRef()` function to get a reference to the mutation.
+const ref = refreshRoomTagMembersRef(refreshRoomTagMembersVars);
+// Variables can be defined inline as well.
+const ref = refreshRoomTagMembersRef({ chatroomId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = refreshRoomTagMembersRef(dataConnect, refreshRoomTagMembersVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+## RecordRoomTagAccess
+You can execute the `RecordRoomTagAccess` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+recordRoomTagAccess(vars: RecordRoomTagAccessVariables): MutationPromise<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+
+interface RecordRoomTagAccessRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordRoomTagAccessVariables): MutationRef<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+}
+export const recordRoomTagAccessRef: RecordRoomTagAccessRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+recordRoomTagAccess(dc: DataConnect, vars: RecordRoomTagAccessVariables): MutationPromise<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+
+interface RecordRoomTagAccessRef {
+  ...
+  (dc: DataConnect, vars: RecordRoomTagAccessVariables): MutationRef<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+}
+export const recordRoomTagAccessRef: RecordRoomTagAccessRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the recordRoomTagAccessRef:
+```typescript
+const name = recordRoomTagAccessRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `RecordRoomTagAccess` mutation requires an argument of type `RecordRoomTagAccessVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface RecordRoomTagAccessVariables {
+  chatroomId: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `RecordRoomTagAccess` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `RecordRoomTagAccessData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface RecordRoomTagAccessData {
+  _execute?: number | null;
+}
+```
+### Using `RecordRoomTagAccess`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, recordRoomTagAccess, RecordRoomTagAccessVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RecordRoomTagAccess` mutation requires an argument of type `RecordRoomTagAccessVariables`:
+const recordRoomTagAccessVars: RecordRoomTagAccessVariables = {
+  chatroomId: ..., 
+};
+
+// Call the `recordRoomTagAccess()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await recordRoomTagAccess(recordRoomTagAccessVars);
+// Variables can be defined inline as well.
+const { data } = await recordRoomTagAccess({ chatroomId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await recordRoomTagAccess(dataConnect, recordRoomTagAccessVars);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+recordRoomTagAccess(recordRoomTagAccessVars).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
+});
+```
+
+### Using `RecordRoomTagAccess`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, recordRoomTagAccessRef, RecordRoomTagAccessVariables } from '@kismoportal-dataconnect/generated';
+
+// The `RecordRoomTagAccess` mutation requires an argument of type `RecordRoomTagAccessVariables`:
+const recordRoomTagAccessVars: RecordRoomTagAccessVariables = {
+  chatroomId: ..., 
+};
+
+// Call the `recordRoomTagAccessRef()` function to get a reference to the mutation.
+const ref = recordRoomTagAccessRef(recordRoomTagAccessVars);
+// Variables can be defined inline as well.
+const ref = recordRoomTagAccessRef({ chatroomId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = recordRoomTagAccessRef(dataConnect, recordRoomTagAccessVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data._execute);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data._execute);
 });
 ```
 

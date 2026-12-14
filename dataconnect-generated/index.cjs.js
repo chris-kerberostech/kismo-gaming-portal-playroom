@@ -48,6 +48,48 @@ exports.createChatroom = function createChatroom(dcOrVars, vars) {
 }
 ;
 
+const createTaggedRoomRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateTaggedRoom', inputVars);
+}
+createTaggedRoomRef.operationName = 'CreateTaggedRoom';
+exports.createTaggedRoomRef = createTaggedRoomRef;
+
+exports.createTaggedRoom = function createTaggedRoom(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createTaggedRoomRef(dcInstance, inputVars));
+}
+;
+
+const refreshRoomTagMembersRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RefreshRoomTagMembers', inputVars);
+}
+refreshRoomTagMembersRef.operationName = 'RefreshRoomTagMembers';
+exports.refreshRoomTagMembersRef = refreshRoomTagMembersRef;
+
+exports.refreshRoomTagMembers = function refreshRoomTagMembers(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(refreshRoomTagMembersRef(dcInstance, inputVars));
+}
+;
+
+const recordRoomTagAccessRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RecordRoomTagAccess', inputVars);
+}
+recordRoomTagAccessRef.operationName = 'RecordRoomTagAccess';
+exports.recordRoomTagAccessRef = recordRoomTagAccessRef;
+
+exports.recordRoomTagAccess = function recordRoomTagAccess(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(recordRoomTagAccessRef(dcInstance, inputVars));
+}
+;
+
 const joinChatroomRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -719,6 +761,66 @@ exports.getRoomGlobalStats = function getRoomGlobalStats(dcOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
   return executeQuery(getRoomGlobalStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listRoomTagsByPrefixRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListRoomTagsByPrefix', inputVars);
+}
+listRoomTagsByPrefixRef.operationName = 'ListRoomTagsByPrefix';
+exports.listRoomTagsByPrefixRef = listRoomTagsByPrefixRef;
+
+exports.listRoomTagsByPrefix = function listRoomTagsByPrefix(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listRoomTagsByPrefixRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const searchRoomTagsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'SearchRoomTags', inputVars);
+}
+searchRoomTagsRef.operationName = 'SearchRoomTags';
+exports.searchRoomTagsRef = searchRoomTagsRef;
+
+exports.searchRoomTags = function searchRoomTags(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(searchRoomTagsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listPublicInterestRoomsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListPublicInterestRooms', inputVars);
+}
+listPublicInterestRoomsRef.operationName = 'ListPublicInterestRooms';
+exports.listPublicInterestRoomsRef = listPublicInterestRoomsRef;
+
+exports.listPublicInterestRooms = function listPublicInterestRooms(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listPublicInterestRoomsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listPublicInterestRoomsByTagRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListPublicInterestRoomsByTag', inputVars);
+}
+listPublicInterestRoomsByTagRef.operationName = 'ListPublicInterestRoomsByTag';
+exports.listPublicInterestRoomsByTagRef = listPublicInterestRoomsByTagRef;
+
+exports.listPublicInterestRoomsByTag = function listPublicInterestRoomsByTag(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listPublicInterestRoomsByTagRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 

@@ -153,6 +153,24 @@ export interface CreatePlayroomSpectatorInviteVariables {
   token: string;
 }
 
+export interface CreateTaggedRoomData {
+  chatroom_insert: Chatroom_Key;
+  tag1?: RoomTag_Key | null;
+  tag2?: RoomTag_Key | null;
+  tag3?: RoomTag_Key | null;
+  roomGlobalStat_update?: RoomGlobalStat_Key | null;
+}
+
+export interface CreateTaggedRoomVariables {
+  id: UUIDString;
+  ownerId: UUIDString;
+  name: string;
+  description?: string | null;
+  tag1: UUIDString;
+  tag2: UUIDString;
+  tag3: UUIDString;
+}
+
 export interface CreateUserData {
   user_insert: User_Key;
 }
@@ -840,6 +858,55 @@ export interface ListPublicChatroomsVariables {
   offset?: number | null;
 }
 
+export interface ListPublicInterestRoomsByTagData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+
+export interface ListPublicInterestRoomsByTagVariables {
+  tagId: UUIDString;
+  limit: number;
+  offset: number;
+}
+
+export interface ListPublicInterestRoomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+
+export interface ListPublicInterestRoomsVariables {
+  limit: number;
+  offset: number;
+}
+
 export interface ListRecentVisitedChatroomsData {
   userChatroomVisits: ({
     id: UUIDString;
@@ -860,6 +927,19 @@ export interface ListRecentVisitedChatroomsData {
 export interface ListRecentVisitedChatroomsVariables {
   userId: UUIDString;
   limit?: number | null;
+}
+
+export interface ListRoomTagsByPrefixData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+
+export interface ListRoomTagsByPrefixVariables {
+  prefix: string;
+  limit: number;
+  offset: number;
 }
 
 export interface MarkAllNotificationsReadData {
@@ -914,6 +994,14 @@ export interface RecordChatroomVisitVariables {
   visitedAt: TimestampString;
 }
 
+export interface RecordRoomTagAccessData {
+  _execute?: number | null;
+}
+
+export interface RecordRoomTagAccessVariables {
+  chatroomId: UUIDString;
+}
+
 export interface RefreshRoomGlobalPeopleStatData {
   _execute?: number | null;
 }
@@ -921,6 +1009,14 @@ export interface RefreshRoomGlobalPeopleStatData {
 export interface RefreshRoomGlobalPeopleStatVariables {
   chatroomId: UUIDString;
   label: string;
+}
+
+export interface RefreshRoomTagMembersData {
+  _execute?: number | null;
+}
+
+export interface RefreshRoomTagMembersVariables {
+  chatroomId: UUIDString;
 }
 
 export interface RejectFriendWithRequestBidirectionalData {
@@ -952,6 +1048,17 @@ export interface SearchCitiesData {
 }
 
 export interface SearchCitiesVariables {
+  pattern: string;
+}
+
+export interface SearchRoomTagsData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+
+export interface SearchRoomTagsVariables {
   pattern: string;
 }
 
@@ -1178,6 +1285,42 @@ export const createChatroomRef: CreateChatroomRef;
 
 export function createChatroom(vars: CreateChatroomVariables): MutationPromise<CreateChatroomData, CreateChatroomVariables>;
 export function createChatroom(dc: DataConnect, vars: CreateChatroomVariables): MutationPromise<CreateChatroomData, CreateChatroomVariables>;
+
+interface CreateTaggedRoomRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateTaggedRoomVariables): MutationRef<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateTaggedRoomVariables): MutationRef<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+  operationName: string;
+}
+export const createTaggedRoomRef: CreateTaggedRoomRef;
+
+export function createTaggedRoom(vars: CreateTaggedRoomVariables): MutationPromise<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+export function createTaggedRoom(dc: DataConnect, vars: CreateTaggedRoomVariables): MutationPromise<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+
+interface RefreshRoomTagMembersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RefreshRoomTagMembersVariables): MutationRef<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RefreshRoomTagMembersVariables): MutationRef<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+  operationName: string;
+}
+export const refreshRoomTagMembersRef: RefreshRoomTagMembersRef;
+
+export function refreshRoomTagMembers(vars: RefreshRoomTagMembersVariables): MutationPromise<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+export function refreshRoomTagMembers(dc: DataConnect, vars: RefreshRoomTagMembersVariables): MutationPromise<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+
+interface RecordRoomTagAccessRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordRoomTagAccessVariables): MutationRef<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RecordRoomTagAccessVariables): MutationRef<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+  operationName: string;
+}
+export const recordRoomTagAccessRef: RecordRoomTagAccessRef;
+
+export function recordRoomTagAccess(vars: RecordRoomTagAccessVariables): MutationPromise<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+export function recordRoomTagAccess(dc: DataConnect, vars: RecordRoomTagAccessVariables): MutationPromise<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
 
 interface JoinChatroomRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1754,6 +1897,54 @@ export const getRoomGlobalStatsRef: GetRoomGlobalStatsRef;
 
 export function getRoomGlobalStats(options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
 export function getRoomGlobalStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetRoomGlobalStatsData, undefined>;
+
+interface ListRoomTagsByPrefixRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListRoomTagsByPrefixVariables): QueryRef<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListRoomTagsByPrefixVariables): QueryRef<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+  operationName: string;
+}
+export const listRoomTagsByPrefixRef: ListRoomTagsByPrefixRef;
+
+export function listRoomTagsByPrefix(vars: ListRoomTagsByPrefixVariables, options?: ExecuteQueryOptions): QueryPromise<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+export function listRoomTagsByPrefix(dc: DataConnect, vars: ListRoomTagsByPrefixVariables, options?: ExecuteQueryOptions): QueryPromise<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+
+interface SearchRoomTagsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: SearchRoomTagsVariables): QueryRef<SearchRoomTagsData, SearchRoomTagsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: SearchRoomTagsVariables): QueryRef<SearchRoomTagsData, SearchRoomTagsVariables>;
+  operationName: string;
+}
+export const searchRoomTagsRef: SearchRoomTagsRef;
+
+export function searchRoomTags(vars: SearchRoomTagsVariables, options?: ExecuteQueryOptions): QueryPromise<SearchRoomTagsData, SearchRoomTagsVariables>;
+export function searchRoomTags(dc: DataConnect, vars: SearchRoomTagsVariables, options?: ExecuteQueryOptions): QueryPromise<SearchRoomTagsData, SearchRoomTagsVariables>;
+
+interface ListPublicInterestRoomsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListPublicInterestRoomsVariables): QueryRef<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListPublicInterestRoomsVariables): QueryRef<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+  operationName: string;
+}
+export const listPublicInterestRoomsRef: ListPublicInterestRoomsRef;
+
+export function listPublicInterestRooms(vars: ListPublicInterestRoomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+export function listPublicInterestRooms(dc: DataConnect, vars: ListPublicInterestRoomsVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+
+interface ListPublicInterestRoomsByTagRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListPublicInterestRoomsByTagVariables): QueryRef<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListPublicInterestRoomsByTagVariables): QueryRef<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+  operationName: string;
+}
+export const listPublicInterestRoomsByTagRef: ListPublicInterestRoomsByTagRef;
+
+export function listPublicInterestRoomsByTag(vars: ListPublicInterestRoomsByTagVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+export function listPublicInterestRoomsByTag(dc: DataConnect, vars: ListPublicInterestRoomsByTagVariables, options?: ExecuteQueryOptions): QueryPromise<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
 
 interface ListPublicChatroomsRef {
   /* Allow users to create refs without passing in DataConnect */

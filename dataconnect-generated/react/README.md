@@ -19,6 +19,10 @@ You can also follow the instructions from the [Data Connect documentation](https
 - [**Queries**](#queries)
   - [*GetUser*](#getuser)
   - [*GetRoomGlobalStats*](#getroomglobalstats)
+  - [*ListRoomTagsByPrefix*](#listroomtagsbyprefix)
+  - [*SearchRoomTags*](#searchroomtags)
+  - [*ListPublicInterestRooms*](#listpublicinterestrooms)
+  - [*ListPublicInterestRoomsByTag*](#listpublicinterestroomsbytag)
   - [*ListPublicChatrooms*](#listpublicchatrooms)
   - [*ListCityPublicChatrooms*](#listcitypublicchatrooms)
   - [*GetChatroomMessages*](#getchatroommessages)
@@ -58,6 +62,9 @@ You can also follow the instructions from the [Data Connect documentation](https
 - [**Mutations**](#mutations)
   - [*CreateUser*](#createuser)
   - [*CreateChatroom*](#createchatroom)
+  - [*CreateTaggedRoom*](#createtaggedroom)
+  - [*RefreshRoomTagMembers*](#refreshroomtagmembers)
+  - [*RecordRoomTagAccess*](#recordroomtagaccess)
   - [*JoinChatroom*](#joinchatroom)
   - [*IncrementRoomGlobalStat*](#incrementroomglobalstat)
   - [*RefreshRoomGlobalPeopleStat*](#refreshroomglobalpeoplestat)
@@ -352,6 +359,380 @@ export default function GetRoomGlobalStatsComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.roomGlobalStats);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListRoomTagsByPrefix
+You can execute the `ListRoomTagsByPrefix` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListRoomTagsByPrefix(dc: DataConnect, vars: ListRoomTagsByPrefixVariables, options?: useDataConnectQueryOptions<ListRoomTagsByPrefixData>): UseDataConnectQueryResult<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListRoomTagsByPrefix(vars: ListRoomTagsByPrefixVariables, options?: useDataConnectQueryOptions<ListRoomTagsByPrefixData>): UseDataConnectQueryResult<ListRoomTagsByPrefixData, ListRoomTagsByPrefixVariables>;
+```
+
+### Variables
+The `ListRoomTagsByPrefix` Query requires an argument of type `ListRoomTagsByPrefixVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListRoomTagsByPrefixVariables {
+  prefix: string;
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that calling the `ListRoomTagsByPrefix` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListRoomTagsByPrefix` Query is of type `ListRoomTagsByPrefixData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListRoomTagsByPrefixData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListRoomTagsByPrefix`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListRoomTagsByPrefixVariables } from '@kismoportal-dataconnect/generated';
+import { useListRoomTagsByPrefix } from '@kismoportal-dataconnect/generated/react'
+
+export default function ListRoomTagsByPrefixComponent() {
+  // The `useListRoomTagsByPrefix` Query hook requires an argument of type `ListRoomTagsByPrefixVariables`:
+  const listRoomTagsByPrefixVars: ListRoomTagsByPrefixVariables = {
+    prefix: ..., 
+    limit: ..., 
+    offset: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListRoomTagsByPrefix(listRoomTagsByPrefixVars);
+  // Variables can be defined inline as well.
+  const query = useListRoomTagsByPrefix({ prefix: ..., limit: ..., offset: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListRoomTagsByPrefix(dataConnect, listRoomTagsByPrefixVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListRoomTagsByPrefix(listRoomTagsByPrefixVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListRoomTagsByPrefix(dataConnect, listRoomTagsByPrefixVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.roomTags);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## SearchRoomTags
+You can execute the `SearchRoomTags` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useSearchRoomTags(dc: DataConnect, vars: SearchRoomTagsVariables, options?: useDataConnectQueryOptions<SearchRoomTagsData>): UseDataConnectQueryResult<SearchRoomTagsData, SearchRoomTagsVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useSearchRoomTags(vars: SearchRoomTagsVariables, options?: useDataConnectQueryOptions<SearchRoomTagsData>): UseDataConnectQueryResult<SearchRoomTagsData, SearchRoomTagsVariables>;
+```
+
+### Variables
+The `SearchRoomTags` Query requires an argument of type `SearchRoomTagsVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface SearchRoomTagsVariables {
+  pattern: string;
+}
+```
+### Return Type
+Recall that calling the `SearchRoomTags` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `SearchRoomTags` Query is of type `SearchRoomTagsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface SearchRoomTagsData {
+  roomTags: ({
+    id: UUIDString;
+    tag: string;
+  } & RoomTag_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `SearchRoomTags`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, SearchRoomTagsVariables } from '@kismoportal-dataconnect/generated';
+import { useSearchRoomTags } from '@kismoportal-dataconnect/generated/react'
+
+export default function SearchRoomTagsComponent() {
+  // The `useSearchRoomTags` Query hook requires an argument of type `SearchRoomTagsVariables`:
+  const searchRoomTagsVars: SearchRoomTagsVariables = {
+    pattern: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useSearchRoomTags(searchRoomTagsVars);
+  // Variables can be defined inline as well.
+  const query = useSearchRoomTags({ pattern: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useSearchRoomTags(dataConnect, searchRoomTagsVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useSearchRoomTags(searchRoomTagsVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useSearchRoomTags(dataConnect, searchRoomTagsVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.roomTags);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListPublicInterestRooms
+You can execute the `ListPublicInterestRooms` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListPublicInterestRooms(dc: DataConnect, vars: ListPublicInterestRoomsVariables, options?: useDataConnectQueryOptions<ListPublicInterestRoomsData>): UseDataConnectQueryResult<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListPublicInterestRooms(vars: ListPublicInterestRoomsVariables, options?: useDataConnectQueryOptions<ListPublicInterestRoomsData>): UseDataConnectQueryResult<ListPublicInterestRoomsData, ListPublicInterestRoomsVariables>;
+```
+
+### Variables
+The `ListPublicInterestRooms` Query requires an argument of type `ListPublicInterestRoomsVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListPublicInterestRoomsVariables {
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that calling the `ListPublicInterestRooms` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListPublicInterestRooms` Query is of type `ListPublicInterestRoomsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListPublicInterestRoomsData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListPublicInterestRooms`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListPublicInterestRoomsVariables } from '@kismoportal-dataconnect/generated';
+import { useListPublicInterestRooms } from '@kismoportal-dataconnect/generated/react'
+
+export default function ListPublicInterestRoomsComponent() {
+  // The `useListPublicInterestRooms` Query hook requires an argument of type `ListPublicInterestRoomsVariables`:
+  const listPublicInterestRoomsVars: ListPublicInterestRoomsVariables = {
+    limit: ..., 
+    offset: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListPublicInterestRooms(listPublicInterestRoomsVars);
+  // Variables can be defined inline as well.
+  const query = useListPublicInterestRooms({ limit: ..., offset: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListPublicInterestRooms(dataConnect, listPublicInterestRoomsVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListPublicInterestRooms(listPublicInterestRoomsVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListPublicInterestRooms(dataConnect, listPublicInterestRoomsVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.chatrooms);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListPublicInterestRoomsByTag
+You can execute the `ListPublicInterestRoomsByTag` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListPublicInterestRoomsByTag(dc: DataConnect, vars: ListPublicInterestRoomsByTagVariables, options?: useDataConnectQueryOptions<ListPublicInterestRoomsByTagData>): UseDataConnectQueryResult<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListPublicInterestRoomsByTag(vars: ListPublicInterestRoomsByTagVariables, options?: useDataConnectQueryOptions<ListPublicInterestRoomsByTagData>): UseDataConnectQueryResult<ListPublicInterestRoomsByTagData, ListPublicInterestRoomsByTagVariables>;
+```
+
+### Variables
+The `ListPublicInterestRoomsByTag` Query requires an argument of type `ListPublicInterestRoomsByTagVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListPublicInterestRoomsByTagVariables {
+  tagId: UUIDString;
+  limit: number;
+  offset: number;
+}
+```
+### Return Type
+Recall that calling the `ListPublicInterestRoomsByTag` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListPublicInterestRoomsByTag` Query is of type `ListPublicInterestRoomsByTagData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListPublicInterestRoomsByTagData {
+  chatrooms: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    chatroomTags_on_chatroom: ({
+      tag: {
+        id: UUIDString;
+        tag: string;
+      } & RoomTag_Key;
+    })[];
+    chatroomStats_on_chatroom: ({
+      label: string;
+      value: Int64String;
+    })[];
+  } & Chatroom_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListPublicInterestRoomsByTag`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListPublicInterestRoomsByTagVariables } from '@kismoportal-dataconnect/generated';
+import { useListPublicInterestRoomsByTag } from '@kismoportal-dataconnect/generated/react'
+
+export default function ListPublicInterestRoomsByTagComponent() {
+  // The `useListPublicInterestRoomsByTag` Query hook requires an argument of type `ListPublicInterestRoomsByTagVariables`:
+  const listPublicInterestRoomsByTagVars: ListPublicInterestRoomsByTagVariables = {
+    tagId: ..., 
+    limit: ..., 
+    offset: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListPublicInterestRoomsByTag(listPublicInterestRoomsByTagVars);
+  // Variables can be defined inline as well.
+  const query = useListPublicInterestRoomsByTag({ tagId: ..., limit: ..., offset: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListPublicInterestRoomsByTag(dataConnect, listPublicInterestRoomsByTagVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListPublicInterestRoomsByTag(listPublicInterestRoomsByTagVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListPublicInterestRoomsByTag(dataConnect, listPublicInterestRoomsByTagVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.chatrooms);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -3845,6 +4226,308 @@ export default function CreateChatroomComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.chatroom_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateTaggedRoom
+You can execute the `CreateTaggedRoom` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateTaggedRoom(options?: useDataConnectMutationOptions<CreateTaggedRoomData, FirebaseError, CreateTaggedRoomVariables>): UseDataConnectMutationResult<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateTaggedRoom(dc: DataConnect, options?: useDataConnectMutationOptions<CreateTaggedRoomData, FirebaseError, CreateTaggedRoomVariables>): UseDataConnectMutationResult<CreateTaggedRoomData, CreateTaggedRoomVariables>;
+```
+
+### Variables
+The `CreateTaggedRoom` Mutation requires an argument of type `CreateTaggedRoomVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateTaggedRoomVariables {
+  id: UUIDString;
+  ownerId: UUIDString;
+  name: string;
+  description?: string | null;
+  tag1: UUIDString;
+  tag2: UUIDString;
+  tag3: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `CreateTaggedRoom` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateTaggedRoom` Mutation is of type `CreateTaggedRoomData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateTaggedRoomData {
+  chatroom_insert: Chatroom_Key;
+  tag1?: RoomTag_Key | null;
+  tag2?: RoomTag_Key | null;
+  tag3?: RoomTag_Key | null;
+  roomGlobalStat_update?: RoomGlobalStat_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateTaggedRoom`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateTaggedRoomVariables } from '@kismoportal-dataconnect/generated';
+import { useCreateTaggedRoom } from '@kismoportal-dataconnect/generated/react'
+
+export default function CreateTaggedRoomComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateTaggedRoom();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateTaggedRoom(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateTaggedRoom(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateTaggedRoom(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateTaggedRoom` Mutation requires an argument of type `CreateTaggedRoomVariables`:
+  const createTaggedRoomVars: CreateTaggedRoomVariables = {
+    id: ..., 
+    ownerId: ..., 
+    name: ..., 
+    description: ..., // optional
+    tag1: ..., 
+    tag2: ..., 
+    tag3: ..., 
+  };
+  mutation.mutate(createTaggedRoomVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., ownerId: ..., name: ..., description: ..., tag1: ..., tag2: ..., tag3: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createTaggedRoomVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.chatroom_insert);
+    console.log(mutation.data.tag1);
+    console.log(mutation.data.tag2);
+    console.log(mutation.data.tag3);
+    console.log(mutation.data.roomGlobalStat_update);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## RefreshRoomTagMembers
+You can execute the `RefreshRoomTagMembers` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useRefreshRoomTagMembers(options?: useDataConnectMutationOptions<RefreshRoomTagMembersData, FirebaseError, RefreshRoomTagMembersVariables>): UseDataConnectMutationResult<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useRefreshRoomTagMembers(dc: DataConnect, options?: useDataConnectMutationOptions<RefreshRoomTagMembersData, FirebaseError, RefreshRoomTagMembersVariables>): UseDataConnectMutationResult<RefreshRoomTagMembersData, RefreshRoomTagMembersVariables>;
+```
+
+### Variables
+The `RefreshRoomTagMembers` Mutation requires an argument of type `RefreshRoomTagMembersVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface RefreshRoomTagMembersVariables {
+  chatroomId: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `RefreshRoomTagMembers` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `RefreshRoomTagMembers` Mutation is of type `RefreshRoomTagMembersData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface RefreshRoomTagMembersData {
+  _execute?: number | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `RefreshRoomTagMembers`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, RefreshRoomTagMembersVariables } from '@kismoportal-dataconnect/generated';
+import { useRefreshRoomTagMembers } from '@kismoportal-dataconnect/generated/react'
+
+export default function RefreshRoomTagMembersComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useRefreshRoomTagMembers();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useRefreshRoomTagMembers(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRefreshRoomTagMembers(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRefreshRoomTagMembers(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useRefreshRoomTagMembers` Mutation requires an argument of type `RefreshRoomTagMembersVariables`:
+  const refreshRoomTagMembersVars: RefreshRoomTagMembersVariables = {
+    chatroomId: ..., 
+  };
+  mutation.mutate(refreshRoomTagMembersVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ chatroomId: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(refreshRoomTagMembersVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data._execute);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## RecordRoomTagAccess
+You can execute the `RecordRoomTagAccess` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useRecordRoomTagAccess(options?: useDataConnectMutationOptions<RecordRoomTagAccessData, FirebaseError, RecordRoomTagAccessVariables>): UseDataConnectMutationResult<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useRecordRoomTagAccess(dc: DataConnect, options?: useDataConnectMutationOptions<RecordRoomTagAccessData, FirebaseError, RecordRoomTagAccessVariables>): UseDataConnectMutationResult<RecordRoomTagAccessData, RecordRoomTagAccessVariables>;
+```
+
+### Variables
+The `RecordRoomTagAccess` Mutation requires an argument of type `RecordRoomTagAccessVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface RecordRoomTagAccessVariables {
+  chatroomId: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `RecordRoomTagAccess` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `RecordRoomTagAccess` Mutation is of type `RecordRoomTagAccessData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface RecordRoomTagAccessData {
+  _execute?: number | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `RecordRoomTagAccess`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, RecordRoomTagAccessVariables } from '@kismoportal-dataconnect/generated';
+import { useRecordRoomTagAccess } from '@kismoportal-dataconnect/generated/react'
+
+export default function RecordRoomTagAccessComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useRecordRoomTagAccess();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useRecordRoomTagAccess(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRecordRoomTagAccess(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRecordRoomTagAccess(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useRecordRoomTagAccess` Mutation requires an argument of type `RecordRoomTagAccessVariables`:
+  const recordRoomTagAccessVars: RecordRoomTagAccessVariables = {
+    chatroomId: ..., 
+  };
+  mutation.mutate(recordRoomTagAccessVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ chatroomId: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(recordRoomTagAccessVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data._execute);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }
