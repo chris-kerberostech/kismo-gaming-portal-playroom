@@ -199,7 +199,12 @@ function parseUserIdFromToken(token) {
 }
 
 // ===== Component =====
-export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreChange = null, soundOn = true }) {
+export default function Score4SinglePlayer({
+    initialSparks = 0,
+    initialGamingScore = 0,
+    onUserGamingScoreChange = null,
+    soundOn = true,
+}) {
 
     // ========== i18n ==========
     const { t, i18n } = useTranslation();
@@ -266,7 +271,7 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
     // const [userNickname, setUserNickname] = useState("User");
     const fallbackUserAvatarUrl = "https://i.pravatar.cc/150?img=5";
     const fallbackUserNickname = "User";
-    const [userScore, setUserScore] = useState(initialUserScore || 0);
+    const [userSparks, setUserSparks] = useState(initialSparks || 0);
     const { getUserProfileById, fetchUserProfileById } = useUserContext();
 
     const room = React.useMemo(() => {
@@ -282,15 +287,12 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
     const resolvedProfile = authenticatedUserId ? getUserProfileById(authenticatedUserId) : null;
     const resolvedUserAvatarUrl = resolvedProfile?.imageUrl || fallbackUserAvatarUrl;
     const resolvedUserNickname = resolvedProfile?.name || fallbackUserNickname;
-    const resolvedUserScore =
-        typeof resolvedProfile?.score === "number" ? resolvedProfile.score : userScore;
-
-    const [hasHydratedProfileScore, setHasHydratedProfileScore] = useState(false);
+    const [hasHydratedGamingScore, setHasHydratedGamingScore] = useState(false);
 
     useEffect(() => {
-        if (typeof initialUserScore !== "number") return;
-        setUserScore(initialUserScore);
-    }, [initialUserScore]);
+        if (typeof initialSparks !== "number") return;
+        setUserSparks(initialSparks);
+    }, [initialSparks]);
 
     useEffect(() => {
         if (!starterQuotes.length) return;
@@ -308,29 +310,19 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
         });
     }, [authenticatedUserId, room, getUserProfileById, fetchUserProfileById]);
 
+    const [sessionGamingScore, setSessionGamingScore] = useState(
+        Math.max(0, initialGamingScore),
+    );
     useEffect(() => {
-		if (hasHydratedProfileScore) return;
-		if (typeof resolvedProfile?.score !== "number") return;
-		setSessionSparks(resolvedProfile.score);
-		setHasHydratedProfileScore(true);
-	}, [hasHydratedProfileScore, resolvedProfile]);
+        if (hasHydratedGamingScore) return;
+        if (typeof resolvedProfile?.gamingscore !== "number") return;
+        setSessionGamingScore(Math.max(0, resolvedProfile.gamingscore));
+        setHasHydratedGamingScore(true);
+    }, [hasHydratedGamingScore, resolvedProfile]);
 
-    // ---------- SESSION SPARKS ----------
-    // chris: session sparks are the sparks you earn during a game session
-    // they should update based on the userScore the user has from the app
-    // and when they change, the app should update also the user score
-    const [sessionSparks, setSessionSparks] = useState(resolvedUserScore || 0);
-    useEffect(() => {
-        debugLog("Session sparks updated:", sessionSparks);
-
-        if (sessionSparks === userScore) return;
-        setUserScore(sessionSparks);
-
-        if (typeof onUserScoreChange === "function") {
-            onUserScoreChange(sessionSparks);
-            debugLog("User score updated to", sessionSparks);
-        }
-    }, [sessionSparks, userScore, onUserScoreChange]);
+    const displayedTotalScore =
+        (typeof resolvedProfile?.score === "number" ? resolvedProfile.score : userSparks) +
+        sessionGamingScore;
 
     // chris: update 14/09/2025 : show popup for new game choice
     useEffect(() => {
@@ -409,8 +401,10 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
             setAvatarState("sad");
             setPlayerWins((w) => w + 1);
 
+            const reward = raiseBetMode ? 2 : 1;
             setTimeout(() => {
-                setSessionSparks((s) => s + (raiseBetMode ? 2 : 1));
+                setSessionGamingScore((score) => score + reward);
+                onUserGamingScoreChange?.(reward);
             }, 400);
 
             setBanner({ show: true, type: "victory" });
@@ -512,11 +506,10 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
                 setAvatarState("satisfied");
                 setKismoWins((w) => w + 1);
 
-                if (raiseBetMode) {
-                    setTimeout(() => {
-                        setSessionSparks((s) => Math.max(0, s - 1));
-                    }, 400);
-                }
+                setTimeout(() => {
+                    setSessionGamingScore((score) => Math.max(0, score - 1));
+                    onUserGamingScoreChange?.(-1);
+                }, 400);
 
                 setBanner({ show: true, type: "defeat" });
                 setTimeout(() => setBanner({ show: false, type: "" }), 1800);
@@ -545,7 +538,7 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
         }, 900);
 
         return () => clearTimeout(timeout);
-    }, [currentPlayer, board, gameOver, playerWins, raiseBetMode]);
+    }, [currentPlayer, board, gameOver, playerWins, raiseBetMode, onUserGamingScoreChange]);
 
     // ---------- MAIN UI ----------
     return (
@@ -681,12 +674,12 @@ export default function Score4SinglePlayer({ initialUserScore = 0, onUserScoreCh
                             marginLeft: 2,
                         }}
                     >
-                        {sessionSparks}
+                        {displayedTotalScore}
                     </span>
                 </div>
             </div>
 
-            {/* New Game — δεν μηδενίζει sessionSparks */}
+            {/* New Game — does not reset the accumulated gaming score */}
             {showNewGamePopup && (
                 <NewGameAlert isOpen={true}
                     onNewGamePressed={() => {

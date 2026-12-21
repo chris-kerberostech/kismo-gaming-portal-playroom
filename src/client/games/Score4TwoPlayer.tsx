@@ -297,10 +297,10 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 
 	const playerOneProfile = playerOneId ? getUserProfileById(playerOneId) : null;
 	const playerTwoProfile = playerTwoId ? getUserProfileById(playerTwoId) : null;
-	const playerOnePersistentScore =
-		typeof playerOneProfile?.score === "number" ? playerOneProfile.score : 0;
-	const playerTwoPersistentScore =
-		typeof playerTwoProfile?.score === "number" ? playerTwoProfile.score : 0;
+	const playerOneTotalScore =
+		typeof playerOneProfile?.totalScore === "number" ? playerOneProfile.totalScore : 0;
+	const playerTwoTotalScore =
+		typeof playerTwoProfile?.totalScore === "number" ? playerTwoProfile.totalScore : 0;
 	const popupWinnerProfile =
 		spectatorWinnerPopup.winner === "player_one" ? playerOneProfile : playerTwoProfile;
 	const popupWinnerName =
@@ -313,8 +313,8 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 			: "https://i.pravatar.cc/150?img=32");
 	const popupWinnerScore =
 		spectatorWinnerPopup.winner === "player_one"
-			? playerOnePersistentScore
-			: playerTwoPersistentScore;
+			? playerOneTotalScore
+			: playerTwoTotalScore;
 	const playerOneSessionScore = session?.playerOneSessionScore ?? 0;
 	const playerTwoSessionScore = session?.playerTwoSessionScore ?? 0;
 
@@ -473,7 +473,7 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 							textShadow: "0 0 6px #de0b59",
 						}}
 					>
-						Score: {playerOnePersistentScore}
+						Total score: {playerOneTotalScore}
 					</div> */}
 					<div
 						style={{
@@ -502,7 +502,7 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 								marginLeft: 2,
 							}}
 						>
-							{playerOnePersistentScore}
+							{playerOneTotalScore}
 						</span>
 					</div>
 				</div>
@@ -521,7 +521,7 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 							textShadow: "0 0 6px #32b2ea",
 						}}
 					>
-						Score: {playerTwoPersistentScore}
+						Total score: {playerTwoTotalScore}
 					</div> */}
 					<div
 						style={{
@@ -550,7 +550,7 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 								marginLeft: 2,
 							}}
 						>
-							{playerTwoPersistentScore}
+							{playerTwoTotalScore}
 						</span>
 					</div>
 				</div>

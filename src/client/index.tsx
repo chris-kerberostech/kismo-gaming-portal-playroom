@@ -319,8 +319,6 @@ function PortalRealtime({
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [twoPlayerState, setTwoPlayerState] = useState<Score4TwoPlayerState | null>(null);
 	const [hasConnected, setHasConnected] = useState(false);
-	const scoreUpdateTimerRef = useRef<number | null>(null);
-	const pendingScoreRef = useRef<number | null>(null);
 	const {
 		session,
 		setSession,
@@ -472,54 +470,33 @@ function PortalRealtime({
 		[name, socket],
 	);
 
-	const publishUserScoreUpdate = useCallback(
-		(newScore: number) => {
+	const publishUserGamingScoreChange = useCallback(
+		(delta: number) => {
 			if (!identity) return;
-			if (!Number.isFinite(newScore)) return;
+			if (!Number.isInteger(delta) || socket.readyState !== WebSocket.OPEN) return;
 
-			pendingScoreRef.current = newScore;
-			if (scoreUpdateTimerRef.current != null) {
-				clearTimeout(scoreUpdateTimerRef.current);
-			}
+			socket.send(
+				JSON.stringify({
+					type: "playroom-users-register",
+					role: identity.role,
+					userId: identity.userId,
+					playroomSessionId: identity.playroomSessionId,
+				} satisfies Message),
+			);
 
-			scoreUpdateTimerRef.current = window.setTimeout(() => {
-				const score = pendingScoreRef.current;
-				scoreUpdateTimerRef.current = null;
-				if (typeof score !== "number") return;
-				if (socket.readyState !== WebSocket.OPEN) return;
-
-				// Re-send register before score updates to guarantee server-side binding.
-				socket.send(
-					JSON.stringify({
-						type: "playroom-users-register",
-						role: identity.role,
-						userId: identity.userId,
-						playroomSessionId: identity.playroomSessionId,
-					} satisfies Message),
-				);
-
-				socket.send(
-					JSON.stringify({
-						type: "user-score-update",
-						score,
-					} satisfies Message),
-				);
-			}, 400);
+			socket.send(
+				JSON.stringify({
+					type: "user-gamingscore-update",
+					delta,
+				} satisfies Message),
+			);
 		},
 		[identity, socket],
 	);
 
-	useEffect(() => {
-		return () => {
-			if (scoreUpdateTimerRef.current != null) {
-				clearTimeout(scoreUpdateTimerRef.current);
-			}
-		};
-	}, []);
-
-	const myProfileScore = identity
-		? (getUserProfileById(identity.userId)?.score ?? 0)
-		: 0;
+	const myProfile = identity ? getUserProfileById(identity.userId) : null;
+	const myProfileSparks = myProfile?.score ?? 0;
+	const myProfileGamingScore = myProfile?.gamingscore ?? 0;
 
 	const publishTwoPlayerState = useCallback(
 		(nextState: Score4TwoPlayerState) => {
@@ -579,8 +556,9 @@ function PortalRealtime({
 			<section className="portal-game-panel" aria-label="Score4 game area">
 				{gameMode === "single" ? (
 					<Score4SinglePlayer
-						initialUserScore={myProfileScore}
-						onUserScoreChange={publishUserScoreUpdate}
+						initialSparks={myProfileSparks}
+						initialGamingScore={myProfileGamingScore}
+						onUserGamingScoreChange={publishUserGamingScoreChange}
 						soundOn={soundOn}
 					/>
 				) : (

@@ -102,61 +102,114 @@ function parseJsonSafely(value: string): unknown {
 	}
 }
 
-function extractScoreFromUnknown(payload: unknown, depth = 0): number | null {
-	if (depth > 8) return null;
+type KismoUserScores = {
+	score: number | null;
+	gamingscore: number | null;
+	totalScore: number | null;
+};
+
+function extractUserScoresFromUnknown(payload: unknown, depth = 0): KismoUserScores {
+	const scores: KismoUserScores = {
+		score: null,
+		gamingscore: null,
+		totalScore: null,
+	};
+	extractUserScores(payload, scores, depth, true);
+	return scores;
+}
+
+function isGamingScoreDelta(value: unknown): value is number {
+	return value === -1 || value === 1 || value === 2;
+}
+
+function extractUserScores(
+	payload: unknown,
+	scores: KismoUserScores,
+	depth: number,
+	allowScalarScore = false,
+): void {
+	if (depth > 8) return;
 
 	if (typeof payload === "number") {
-		return Number.isFinite(payload) ? payload : null;
+		if (
+			allowScalarScore &&
+			Number.isFinite(payload) &&
+			scores.score === null
+		) {
+			scores.score = payload;
+		}
+		return;
 	}
 
 	if (typeof payload === "string") {
 		const trimmed = payload.trim();
-		if (!trimmed) return null;
+		if (!trimmed) return;
 		if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-			return extractScoreFromUnknown(parseJsonSafely(trimmed), depth + 1);
+			extractUserScores(
+				parseJsonSafely(trimmed),
+				scores,
+				depth + 1,
+				allowScalarScore,
+			);
+			return;
 		}
 		const parsed = Number(trimmed);
-		return Number.isFinite(parsed) ? parsed : null;
+		if (
+			allowScalarScore &&
+			Number.isFinite(parsed) &&
+			scores.score === null
+		) {
+			scores.score = parsed;
+		}
+		return;
 	}
 
-	if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-		return null;
+	if (!payload || typeof payload !== "object") return;
+
+	const entries = Array.isArray(payload)
+		? payload.map((value, index) => [String(index), value] as const)
+		: Object.entries(payload);
+	const scoreKeys = new Set(["score", "userscore", "kismoscore", "newscore", "updatedscore"]);
+	const gamingScoreKeys = new Set(["gamingscore", "gaming_score"]);
+	const totalScoreKeys = new Set(["totalscore", "total_score"]);
+
+	for (const [key, value] of entries) {
+		const normalizedKey = key.toLowerCase();
+		const parsedValue =
+			typeof value === "number"
+				? value
+				: typeof value === "string" && value.trim()
+					? Number(value)
+					: null;
+		if (typeof parsedValue !== "number" || !Number.isFinite(parsedValue)) continue;
+		if (scoreKeys.has(normalizedKey) && scores.score === null) {
+			scores.score = parsedValue;
+		} else if (gamingScoreKeys.has(normalizedKey) && scores.gamingscore === null) {
+			scores.gamingscore = parsedValue;
+		} else if (totalScoreKeys.has(normalizedKey) && scores.totalScore === null) {
+			scores.totalScore = parsedValue;
+		}
 	}
 
-	const record = payload as Record<string, unknown>;
-	const preferredKeys = [
-		"score",
-		"userScore",
-		"kismoScore",
-		"newScore",
-		"updatedScore",
-		"body",
-		"data",
-		"result",
-		"item",
-		"user",
-		"kismoUser",
-	];
-
+	const preferredKeys = ["body", "data", "result", "item", "user", "kismoUser"];
 	for (const key of preferredKeys) {
-		if (!Object.hasOwn(record, key)) continue;
-		const found = extractScoreFromUnknown(record[key], depth + 1);
-		if (typeof found === "number") return found;
+		for (const [entryKey, value] of entries) {
+			if (entryKey !== key) continue;
+			extractUserScores(value, scores, depth + 1);
+		}
 	}
 
-	for (const value of Object.values(record)) {
-		const found = extractScoreFromUnknown(value, depth + 1);
-		if (typeof found === "number") return found;
+	for (const [key, value] of entries) {
+		if (preferredKeys.includes(key)) continue;
+		extractUserScores(value, scores, depth + 1);
 	}
-
-	return null;
 }
 
-async function fetchKismoUserScoreFromLambda(args: {
+async function fetchKismoUserScoresFromLambda(args: {
 	env: AuthEnv;
 	userId: string;
 	traceId: string;
-}): Promise<number | null> {
+}): Promise<KismoUserScores | null> {
 	const { env, userId, traceId } = args;
 	const apiKey = env.AWS_FETCHANDUPDATE_KISMOUSER_LAMBDA_API_KEY || "";
 	if (!apiKey) {
@@ -229,28 +282,36 @@ async function fetchKismoUserScoreFromLambda(args: {
 
 	const rawText = await response.text();
 	const payload = parseJsonSafely(rawText);
-	const score = extractScoreFromUnknown(payload);
+	const scores = extractUserScoresFromUnknown(payload);
 
-	if (!Number.isFinite(score)) {
+	if (
+		scores.score === null &&
+		scores.gamingscore === null &&
+		scores.totalScore === null
+	) {
 		authLog("warn", "kismo_user_lambda_score_fetch_failed", {
 			traceId,
 			userId: canonicalUserId,
-			reason: "score_missing_in_payload",
+			reason: "scores_missing_in_payload",
 		});
 		return null;
 	}
 
-	return score;
+	return scores;
 }
 
 async function updateKismoUserScoreInLambda(args: {
 	env: AuthEnv;
 	userId: string;
-	score: number;
+	updates: {
+		score?: number;
+		gamingscore?: number;
+		totalScore?: number;
+	};
 	traceId: string;
 	context: "auth_upsert" | "runtime_score_update" | "two_player_winner_increment";
 }): Promise<void> {
-	const { env, userId, score, traceId, context } = args;
+	const { env, userId, updates, traceId, context } = args;
 	const apiKey = env.AWS_FETCHANDUPDATE_KISMOUSER_LAMBDA_API_KEY || "";
 	if (!apiKey) {
 		authLog("warn", "kismo_user_lambda_score_update_skipped", {
@@ -278,9 +339,7 @@ async function updateKismoUserScoreInLambda(args: {
 			},
 			body: JSON.stringify({
 				id: canonicalUserId,
-				updates: {
-					score,
-				},
+				updates,
 			}),
 		});
 
@@ -298,7 +357,7 @@ async function updateKismoUserScoreInLambda(args: {
 				traceId,
 				context,
 				userId: canonicalUserId,
-				score,
+				updates,
 				status: response.status,
 				statusText: response.statusText,
 				wwwAuthenticate: response.headers.get("www-authenticate"),
@@ -312,14 +371,14 @@ async function updateKismoUserScoreInLambda(args: {
 			traceId,
 			context,
 			userId: canonicalUserId,
-			score,
+			updates,
 		});
 	} catch (error) {
 		authLog("warn", "kismo_user_lambda_score_update_failed", {
 			traceId,
 			context,
 			userId: canonicalUserId,
-			score,
+			updates,
 			reason: "request_error",
 			error:
 				error instanceof Error
@@ -653,34 +712,45 @@ async function upsertAuthenticatedUserProfile(args: {
 		},
 	);
 
-	let existingScore: number | null = null;
+	let existingScores: KismoUserScores = {
+		score: null,
+		gamingscore: null,
+		totalScore: null,
+	};
 	if (existingProfileResponse.ok) {
 		const existingPayload = (await existingProfileResponse.json()) as {
 			ok?: boolean;
 			profile?: {
 				score?: number | null;
+				gamingscore?: number | null;
+				totalScore?: number | null;
 			} | null;
 		};
-		if (typeof existingPayload.profile?.score === "number") {
-			existingScore = existingPayload.profile.score;
+		if (existingPayload.profile) {
+			existingScores = {
+				score: existingPayload.profile.score ?? null,
+				gamingscore: existingPayload.profile.gamingscore ?? null,
+				totalScore: existingPayload.profile.totalScore ?? null,
+			};
 		}
 	}
 
-	const lambdaScore = await fetchKismoUserScoreFromLambda({
+	const lambdaScores = await fetchKismoUserScoresFromLambda({
 		env: env as AuthEnv,
 		userId: identity.userId,
 		traceId,
 	});
 	const dataConnectScore = typeof profile.score === "number" ? profile.score : null;
-	// Dynamo score (via Lambda) is authoritative when available.
 	const mergedScore =
-		typeof lambdaScore === "number"
-			? lambdaScore
-			: typeof existingScore === "number"
-				? existingScore
-				: typeof dataConnectScore === "number"
-				? dataConnectScore
-				: null;
+		lambdaScores?.score ??
+		existingScores.score ??
+		dataConnectScore;
+	const candidateGamingScore =
+		lambdaScores?.gamingscore ?? existingScores.gamingscore ?? 0;
+	const mergedGamingScore = Number.isInteger(candidateGamingScore)
+		? Math.max(0, candidateGamingScore)
+		: 0;
+	const mergedTotalScore = (mergedScore ?? 0) + mergedGamingScore;
 
 	const response = await stub.fetch("https://internal/users?op=upsert", {
 		method: "POST",
@@ -691,6 +761,8 @@ async function upsertAuthenticatedUserProfile(args: {
 		body: JSON.stringify({
 			...profile,
 			score: mergedScore,
+			gamingscore: mergedGamingScore,
+			totalScore: mergedTotalScore,
 		}),
 	});
 
@@ -700,25 +772,47 @@ async function upsertAuthenticatedUserProfile(args: {
 			profile?: {
 				userId?: string;
 				score?: number | null;
+				gamingscore?: number;
+				totalScore?: number;
 			};
 		};
 		authLog("info", "user_score_persisted_dev", {
 			traceId,
 			room,
 			userId: payload.profile?.userId ?? identity.userId,
-			scoreFromLambda: lambdaScore,
+			scoreFromLambda: lambdaScores?.score ?? null,
+			gamingScoreFromLambda: lambdaScores?.gamingscore ?? null,
+			totalScoreFromLambda: lambdaScores?.totalScore ?? null,
 			scoreFromDataConnectProfile: dataConnectScore,
-			scoreExistingInDoBeforeUpsert: existingScore,
+			scoreExistingInDoBeforeUpsert: existingScores.score,
+			gamingScoreExistingInDoBeforeUpsert: existingScores.gamingscore,
 			scoreMergedForUpsert: mergedScore,
+			gamingScoreMergedForUpsert: mergedGamingScore,
+			totalScoreMergedForUpsert: mergedTotalScore,
 			scoreStoredInDo: payload.profile?.score ?? null,
+			gamingScoreStoredInDo: payload.profile?.gamingscore ?? null,
+			totalScoreStoredInDo: payload.profile?.totalScore ?? null,
 		});
 	}
 
-	if (typeof mergedScore === "number") {
+	if (
+		typeof mergedScore === "number" ||
+		typeof lambdaScores?.gamingscore === "number" ||
+		typeof lambdaScores?.totalScore === "number"
+	) {
+		const updates: {
+			score?: number;
+			gamingscore: number;
+			totalScore: number;
+		} = {
+			gamingscore: mergedGamingScore,
+			totalScore: mergedTotalScore,
+		};
+		if (typeof mergedScore === "number") updates.score = mergedScore;
 		await updateKismoUserScoreInLambda({
 			env: env as AuthEnv,
 			userId: identity.userId,
-			score: mergedScore,
+			updates,
 			traceId,
 			context: "auth_upsert",
 		});
@@ -741,6 +835,7 @@ export class Chat extends Server<Env> {
 	users = new Map<string, PlayroomUserProfile>();
 	connectionUsers = new Map<string, { userId: string; playroomSessionId: string }>();
 	pendingScoreUpdates = new Map<string, number>();
+	pendingGamingScoreDeltas = new Map<string, number>();
 
 	isDevRuntime(): boolean {
 		const runtimeEnv = this.env as Partial<AuthEnv>;
@@ -783,7 +878,7 @@ export class Chat extends Server<Env> {
 
 		const rows = this.ctx.storage.sql
 			.exec(
-				`SELECT user_id, name, image_url, score, updated_at
+				`SELECT user_id, name, image_url, score, gamingscore, updated_at
 				 FROM users
 				 WHERE user_id = ?`,
 				normalizedUserId,
@@ -793,6 +888,7 @@ export class Chat extends Server<Env> {
 				name: string;
 				image_url: string | null;
 				score: number | null;
+				gamingscore: number | null;
 				updated_at: number | null;
 			}>;
 
@@ -800,11 +896,14 @@ export class Chat extends Server<Env> {
 
 		if (!row) return null;
 
+		const gamingscore = Math.max(0, row.gamingscore ?? 0);
 		const profile: PlayroomUserProfile = {
 			userId: row.user_id,
 			name: row.name,
 			imageUrl: row.image_url,
 			score: row.score,
+			gamingscore,
+			totalScore: (row.score ?? 0) + gamingscore,
 			updatedAt: row.updated_at ?? Date.now(),
 		};
 
@@ -817,30 +916,45 @@ export class Chat extends Server<Env> {
 		name: string;
 		imageUrl: string | null;
 		score: number | null;
+		gamingscore: number;
 	}): PlayroomUserProfile {
 		const normalizedUserId = this.normalizeUserId(profile.userId);
 		const name = profile.name.trim();
+		const score =
+			typeof profile.score === "number" && Number.isFinite(profile.score)
+				? profile.score
+				: null;
+		const gamingscore =
+			Number.isInteger(profile.gamingscore) && profile.gamingscore >= 0
+				? profile.gamingscore
+				: 0;
 		const updatedProfile: PlayroomUserProfile = {
 			userId: normalizedUserId,
 			name: name || normalizedUserId,
 			imageUrl: profile.imageUrl,
-			score: typeof profile.score === "number" ? profile.score : null,
+			score,
+			gamingscore,
+			totalScore: (score ?? 0) + gamingscore,
 			updatedAt: Date.now(),
 		};
 
 		this.ctx.storage.sql.exec(
-			`INSERT INTO users (user_id, name, image_url, score, updated_at)
-			 VALUES (?, ?, ?, ?, ?)
+			`INSERT INTO users (user_id, name, image_url, score, gamingscore, total_score, updated_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)
 			 ON CONFLICT (user_id)
 			 DO UPDATE SET
 				name = excluded.name,
 				image_url = excluded.image_url,
 				score = excluded.score,
+				gamingscore = excluded.gamingscore,
+				total_score = excluded.total_score,
 				updated_at = excluded.updated_at`,
 			updatedProfile.userId,
 			updatedProfile.name,
 			updatedProfile.imageUrl,
 			updatedProfile.score,
+			updatedProfile.gamingscore,
+			updatedProfile.totalScore,
 			updatedProfile.updatedAt,
 		);
 
@@ -1002,18 +1116,27 @@ export class Chat extends Server<Env> {
 			name: existing?.name ?? normalizedUserId,
 			imageUrl: existing?.imageUrl ?? null,
 			score: normalizedScore,
+			gamingscore: existing?.gamingscore ?? 0,
 		});
 	}
 
-	incrementUserScore(userId: string, incrementBy = 1): PlayroomUserProfile {
-		const normalizedIncrement = Number.isFinite(incrementBy) ? incrementBy : 0;
+	updateUserGamingScore(userId: string, delta: number): PlayroomUserProfile {
 		const existing = this.loadUserProfile(userId);
-		const currentScore =
-			typeof existing?.score === "number" && Number.isFinite(existing.score)
-				? existing.score
+		const currentGamingScore =
+			typeof existing?.gamingscore === "number" &&
+			Number.isInteger(existing.gamingscore) &&
+			existing.gamingscore >= 0
+				? existing.gamingscore
 				: 0;
+		const normalizedDelta = Number.isInteger(delta) ? delta : 0;
 
-		return this.updateUserScore(userId, currentScore + normalizedIncrement);
+		return this.upsertUserProfile({
+			userId,
+			name: existing?.name ?? this.normalizeUserId(userId),
+			imageUrl: existing?.imageUrl ?? null,
+			score: existing?.score ?? null,
+			gamingscore: Math.max(0, currentGamingScore + normalizedDelta),
+		});
 	}
 
 	incrementTwoPlayerSessionScore(
@@ -1122,6 +1245,7 @@ export class Chat extends Server<Env> {
 				name?: string;
 				imageUrl?: string | null;
 				score?: number | null;
+				gamingscore?: number | null;
 			};
 
 			if (
@@ -1136,6 +1260,8 @@ export class Chat extends Server<Env> {
 				name: payload.name,
 				imageUrl: typeof payload.imageUrl === "string" ? payload.imageUrl : null,
 				score: typeof payload.score === "number" ? payload.score : null,
+				gamingscore:
+					typeof payload.gamingscore === "number" ? payload.gamingscore : 0,
 			});
 			return jsonResponse({ ok: true, profile });
 		}
@@ -1196,6 +1322,8 @@ export class Chat extends Server<Env> {
 				name TEXT NOT NULL,
 				image_url TEXT,
 				score REAL,
+				gamingscore INTEGER NOT NULL DEFAULT 0,
+				total_score INTEGER NOT NULL DEFAULT 0,
 				updated_at INTEGER NOT NULL
 			)`,
 		);
@@ -1207,6 +1335,27 @@ export class Chat extends Server<Env> {
 		if (!hasScoreColumn) {
 			this.ctx.storage.sql.exec(`ALTER TABLE users ADD COLUMN score REAL`);
 		}
+		const hasGamingScoreColumn = usersTableColumns.some(
+			(column) => column.name === "gamingscore",
+		);
+		if (!hasGamingScoreColumn) {
+			this.ctx.storage.sql.exec(
+				`ALTER TABLE users ADD COLUMN gamingscore INTEGER NOT NULL DEFAULT 0`,
+			);
+		}
+		const hasTotalScoreColumn = usersTableColumns.some(
+			(column) => column.name === "total_score",
+		);
+		if (!hasTotalScoreColumn) {
+			this.ctx.storage.sql.exec(
+				`ALTER TABLE users ADD COLUMN total_score INTEGER NOT NULL DEFAULT 0`,
+			);
+		}
+		this.ctx.storage.sql.exec(
+			`UPDATE users
+			 SET gamingscore = MAX(0, COALESCE(gamingscore, 0)),
+				total_score = COALESCE(score, 0) + MAX(0, COALESCE(gamingscore, 0))`,
+		);
 
 		// load the messages from the database
 		this.messages = this.ctx.storage.sql
@@ -1298,7 +1447,11 @@ export class Chat extends Server<Env> {
 					void updateKismoUserScoreInLambda({
 						env: this.env as AuthEnv,
 						userId: parsed.userId,
-						score: updatedProfile.score,
+						updates: {
+							score: updatedProfile.score,
+							gamingscore: updatedProfile.gamingscore,
+							totalScore: updatedProfile.totalScore,
+						},
 						traceId: connection.id,
 						context: "runtime_score_update",
 					});
@@ -1311,6 +1464,24 @@ export class Chat extends Server<Env> {
 						scoreApplied: pendingScore,
 					});
 				}
+			}
+			const pendingGamingDelta = this.pendingGamingScoreDeltas.get(connection.id);
+			if (typeof pendingGamingDelta === "number") {
+				this.pendingGamingScoreDeltas.delete(connection.id);
+				const updatedProfile = this.updateUserGamingScore(
+					parsed.userId,
+					pendingGamingDelta,
+				);
+				void updateKismoUserScoreInLambda({
+					env: this.env as AuthEnv,
+					userId: parsed.userId,
+					updates: {
+						gamingscore: updatedProfile.gamingscore,
+						totalScore: updatedProfile.totalScore,
+					},
+					traceId: connection.id,
+					context: "runtime_score_update",
+				});
 			}
 
 			this.broadcastUsersSync(session.playroomSessionId);
@@ -1351,7 +1522,11 @@ export class Chat extends Server<Env> {
 				void updateKismoUserScoreInLambda({
 					env: this.env as AuthEnv,
 					userId: bound.userId,
-					score: updatedProfile.score,
+					updates: {
+						score: updatedProfile.score,
+						gamingscore: updatedProfile.gamingscore,
+						totalScore: updatedProfile.totalScore,
+					},
 					traceId: connection.id,
 					context: "runtime_score_update",
 				});
@@ -1368,6 +1543,46 @@ export class Chat extends Server<Env> {
 				});
 			}
 
+			this.broadcastUsersSync(bound.playroomSessionId);
+			return;
+		}
+
+		if (parsed.type === "user-gamingscore-update") {
+			const bound = this.connectionUsers.get(connection.id);
+			if (!bound) {
+				if (isGamingScoreDelta(parsed.delta)) {
+					this.pendingGamingScoreDeltas.set(
+						connection.id,
+						(this.pendingGamingScoreDeltas.get(connection.id) ?? 0) +
+							parsed.delta,
+					);
+				}
+				return;
+			}
+			if (!isGamingScoreDelta(parsed.delta)) {
+				if (this.isDevRuntime()) {
+					authLog("warn", "user_gamingscore_runtime_update_dropped_dev", {
+						reason: "invalid_delta",
+						connectionId: connection.id,
+						playroomSessionId: bound.playroomSessionId,
+						userId: bound.userId,
+						deltaIncoming: parsed.delta,
+					});
+				}
+				return;
+			}
+
+			const updatedProfile = this.updateUserGamingScore(bound.userId, parsed.delta);
+			void updateKismoUserScoreInLambda({
+				env: this.env as AuthEnv,
+				userId: bound.userId,
+				updates: {
+					gamingscore: updatedProfile.gamingscore,
+					totalScore: updatedProfile.totalScore,
+				},
+				traceId: connection.id,
+				context: "runtime_score_update",
+			});
 			this.broadcastUsersSync(bound.playroomSessionId);
 			return;
 		}
@@ -1422,16 +1637,17 @@ export class Chat extends Server<Env> {
 					: updatedSession.playerTwoUserId;
 
 			if (winnerUserId) {
-				const winnerProfile = this.incrementUserScore(winnerUserId, 1);
-				if (typeof winnerProfile.score === "number") {
-					void updateKismoUserScoreInLambda({
-						env: this.env as AuthEnv,
-						userId: winnerUserId,
-						score: winnerProfile.score,
-						traceId: connection.id,
-						context: "two_player_winner_increment",
-					});
-				}
+				const winnerProfile = this.updateUserGamingScore(winnerUserId, 1);
+				void updateKismoUserScoreInLambda({
+					env: this.env as AuthEnv,
+					userId: winnerUserId,
+					updates: {
+						gamingscore: winnerProfile.gamingscore,
+						totalScore: winnerProfile.totalScore,
+					},
+					traceId: connection.id,
+					context: "two_player_winner_increment",
+				});
 			}
 			this.broadcastUsersSync(parsed.playroomSessionId);
 			return;

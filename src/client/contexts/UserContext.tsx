@@ -61,11 +61,21 @@ function createEmptySession(playroomSessionId: string): PlayroomUsersSessionInfo
 }
 
 function normalizeProfile(profile: PlayroomUserProfile): PlayroomUserProfile {
+	const score = typeof profile.score === "number" ? profile.score : null;
+	const gamingscore =
+		typeof profile.gamingscore === "number" &&
+		Number.isInteger(profile.gamingscore) &&
+		profile.gamingscore >= 0
+			? profile.gamingscore
+			: 0;
+
 	return {
 		userId: normalizeUserId(profile.userId),
 		name: profile.name.trim(),
 		imageUrl: profile.imageUrl,
-		score: typeof profile.score === "number" ? profile.score : null,
+		score,
+		gamingscore,
+		totalScore: (score ?? 0) + gamingscore,
 		updatedAt: profile.updatedAt,
 	};
 }

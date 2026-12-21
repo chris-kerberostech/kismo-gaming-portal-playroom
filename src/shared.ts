@@ -26,6 +26,8 @@ export type PlayroomUserProfile = {
 	name: string;
 	imageUrl: string | null;
 	score: number | null;
+	gamingscore: number;
+	totalScore: number;
 	updatedAt: number;
 };
 
@@ -71,6 +73,10 @@ export type Message =
 	| {
 			type: "user-score-update";
 			score: number;
+	  }
+	| {
+			type: "user-gamingscore-update";
+			delta: number;
 	  }
 	| {
 			type: "playroom-users-sync";
