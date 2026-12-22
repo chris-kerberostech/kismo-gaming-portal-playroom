@@ -9,7 +9,7 @@ import type {
 	RealtimeConnectionStatus,
 } from "./usePortalRoom";
 
-export type GameRoomProps = Omit<PortalRoomOptions, "onGameMessage"> & {
+export type GameRoomProps = Omit<PortalRoomOptions, "onGameMessage" | "onRoomOpen"> & {
 	isChatOpen: boolean;
 	soundOn: boolean;
 };

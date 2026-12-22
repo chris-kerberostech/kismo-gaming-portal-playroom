@@ -25,6 +25,8 @@ export type PortalRoomOptions = {
 	onPlayerPresenceChange?: (presence: PlayerPresence | null) => void;
 	/** Receives every message that is not chat or room membership, such as game moves. */
 	onGameMessage?: (message: Message) => void;
+	/** Runs on every (re)connect, after the current user has been registered. */
+	onRoomOpen?: (send: (message: Message) => void) => void;
 };
 
 /** Game-agnostic realtime room. Must be used inside a UserContextProvider. */
@@ -34,6 +36,7 @@ export function usePortalRoom({
 	onTwoPlayerDetected,
 	onPlayerPresenceChange,
 	onGameMessage,
+	onRoomOpen,
 }: PortalRoomOptions) {
 	const room = bootstrapOptions.room;
 	const [name, setName] = useState("Player");
@@ -74,6 +77,7 @@ export function usePortalRoom({
 					playroomSessionId: identity.playroomSessionId,
 				} satisfies Message),
 			);
+			onRoomOpen?.((message) => socket.send(JSON.stringify(message)));
 
 			const cachedProfile = getUserProfileById(identity.userId);
 			if (cachedProfile?.name) {

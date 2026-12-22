@@ -1,3 +1,5 @@
+import type { Action, GameView } from "./ninetails/game";
+
 export type ChatMessage = {
 	id: string;
 	content: string;
@@ -32,6 +34,13 @@ export type PlayroomUserProfile = {
 };
 
 export type Score4TwoPlayerSlot = "player_one" | "player_two";
+
+/** A connection's identity after its token has been verified by the server. */
+export type NineTailsSeat = {
+	userId: string;
+	playroomSessionId: string;
+	role: PlayroomTokenRole;
+};
 
 export type Score4TwoPlayerCell = Score4TwoPlayerSlot | null;
 
@@ -96,4 +105,32 @@ export type Message =
 			type: "score4-two-player-session-score-update";
 			playroomSessionId: string;
 			winner: Score4TwoPlayerSlot;
+	  }
+	| {
+			type: "ninetails-join";
+			token: string;
+			spectatorId: string;
+	  }
+	| {
+			type: "ninetails-action";
+			matchId: string;
+			expectedRevision: number;
+			action: Action;
+	  }
+	| {
+			type: "ninetails-rematch";
+			matchId: string;
+	  }
+	| {
+			type: "ninetails-state";
+			playroomSessionId: string;
+			/** Null for spectators, who see no hands. */
+			viewerId: string | null;
+			/** Null until both players have joined. */
+			view: GameView | null;
+			remainingMs: number;
+	  }
+	| {
+			type: "ninetails-error";
+			reason: string;
 	  };

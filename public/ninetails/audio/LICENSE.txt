@@ -1,0 +1,11 @@
+Card foley: Casino Audio by Kenney
+Original pack: https://kenney.nl/assets/casino-audio
+License: Creative Commons CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded from the CC0 archive mirror:
+https://cc0-sounds.exi.software/download/kenney_casinoaudio/
+
+Files: cardPlace1, cardPlace2, cardSlide1, cardSlide2.
+The original Ogg recordings are retained. WAV copies are decoded to PCM 16-bit
+and peak-normalized to 0.8 for consistent browser/iOS playback.
+The short your-turn chime remains original synthesized audio from this project.

@@ -44,8 +44,8 @@ A live public deployment of this template is available at [https://durable-chat-
 ## Games
 
 The games portal selects a game with the `gamename` query parameter in the iframe
-URL. A missing `gamename` loads `score4`, and an unrecognised one shows an
-"Unknown game" message.
+URL: `score4` or `nineTails` (not case-sensitive). A missing `gamename` loads
+`score4`, and an unrecognised one shows an "Unknown game" message.
 
 The client is organised as follows:
 
@@ -62,6 +62,22 @@ To add a game:
 2. Add its lowercase `gamename` to `registry.ts`.
 3. Add its move message types to `src/shared.ts` and handle them in
    `src/server/index.ts`. The server relays only the message types it knows.
+
+## 9 Tails
+
+9 Tails is the "no points" game: the first player to empty their hand wins, and
+each win is worth 1 gaming score point. It was brought over from the standalone
+`nine-tails-game` project.
+
+- `src/ninetails/`: rules engine, shared by browser and server.
+- `src/client/games/ninetails/`: card table, shown inside a shadow root so its
+  styles (`public/ninetails/table.css`) stay separate from the portal's.
+- `src/server/ninetails-host.ts`: two-player matches. The server holds the deck,
+  sends each player only their own hand, runs the 90-second turn clock and
+  awards the win. Spectators see no hands.
+
+Single-player runs in the browser. Run the server tests with
+`node --test src/server/*.test.mjs`.
 
 ## Player connection status
 

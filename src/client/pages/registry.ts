@@ -1,11 +1,13 @@
 import type { ComponentType } from "react";
 import type { BootstrapIdentity } from "../portal/bootstrap";
+import NineTailsPage from "./NineTailsPage";
 import Score4Page from "./Score4Page";
 
 type GamePage = ComponentType<{ identity: BootstrapIdentity | null }>;
 
 // Keys are the lowercase `gamename` values the games portal puts in the iframe URL.
 const GAME_PAGES: Record<string, GamePage> = {
+	ninetails: NineTailsPage,
 	score4: Score4Page,
 };
 
