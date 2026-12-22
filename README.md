@@ -41,6 +41,28 @@ A live public deployment of this template is available at [https://durable-chat-
    npx wrangler tail
    ```
 
+## Games
+
+The games portal selects a game with the `gamename` query parameter in the iframe
+URL. A missing `gamename` loads `score4`, and an unrecognised one shows an
+"Unknown game" message.
+
+The client is organised as follows:
+
+- `src/client/index.tsx`: verifies access and picks the game page.
+- `src/client/portal/`: shared by all games (header, chat, presence and the
+  realtime room).
+- `src/client/pages/`: one page per game, listed in `registry.ts`.
+
+To add a game:
+
+1. Create `src/client/pages/<Game>Page.tsx` that renders `GameArena` with a
+   single-player room and a two-player room (see `Score4Page.tsx`). Send moves
+   with `publish` and receive them with `onGameMessage`.
+2. Add its lowercase `gamename` to `registry.ts`.
+3. Add its move message types to `src/shared.ts` and handle them in
+   `src/server/index.ts`. The server relays only the message types it knows.
+
 ## Player connection status
 
 In two-player and spectator modes, the playroom shows whether each player has an
