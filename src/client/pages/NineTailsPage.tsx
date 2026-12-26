@@ -13,22 +13,48 @@ import { usePortalRoom } from "../portal/usePortalRoom";
 const GAME_AREA_LABEL = "9 Tails game area";
 
 function NineTailsSoloRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) {
-	const portalRoom = usePortalRoom(roomOptions);
+	const [snapshot, setSnapshot] = useState<NineTailsSnapshot | null>(null);
+	const [serverError, setServerError] = useState("");
+	const portalRoom = usePortalRoom({
+		...roomOptions,
+		onRoomOpen: (send) => {
+			setServerError("");
+			send({ type: "ninetails-solo-join", token: bootstrapOptions.token, spectatorId: bootstrapOptions.spectatorId });
+		},
+		onGameMessage: (message: Message) => {
+			if (message.type === "ninetails-error") {
+				setServerError(message.reason);
+			} else if (message.type === "ninetails-state" &&
+				message.playroomSessionId === roomOptions.identity?.playroomSessionId) {
+				setSnapshot({ viewerId: message.viewerId, view: message.view, remainingMs: message.remainingMs });
+			}
+		},
+	});
 	const { publish } = portalRoom;
-	const { identity } = roomOptions;
-	const { getUserProfileById } = useUserContext();
-	const playerName =
-		(identity && getUserProfileById(identity.userId)?.name) || "Little Fox";
 
 	const awardWin = useCallback(
 		() => publish({ type: "user-gamingscore-update", delta: 1 }),
 		[publish],
 	);
+	const sendAction = useCallback((matchId: string, expectedRevision: number, action: Action) => {
+		setServerError("");
+		publish({ type: "ninetails-solo-action", matchId, expectedRevision, action });
+	}, [publish]);
+	const sendRematch = useCallback((matchId: string) => {
+		setServerError("");
+		publish({ type: "ninetails-solo-rematch", matchId });
+	}, [publish]);
 
 	return (
 		<PortalStage portalRoom={portalRoom} isChatOpen={isChatOpen} gameLabel={GAME_AREA_LABEL}>
 			<NineTailsSurface soundOn={soundOn}>
-				<NineTailsSoloGame playerName={playerName} onWin={awardWin} />
+				<NineTailsSoloGame
+					snapshot={snapshot}
+					serverError={serverError}
+					onAction={sendAction}
+					onRematch={sendRematch}
+					onWin={awardWin}
+				/>
 			</NineTailsSurface>
 		</PortalStage>
 	);

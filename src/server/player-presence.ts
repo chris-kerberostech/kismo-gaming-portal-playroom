@@ -1,10 +1,12 @@
-import { PlayroomTokenRole, type NineTailsSeat, type PlayroomUsersSessionInfo } from "../shared";
+import { PlayroomTokenRole, type NineTailsSeat, type PlayroomUsersSessionInfo, type Score4Mode } from "../shared";
 
 export type PlayerConnectionState = {
 	userId: string;
 	playroomSessionId: string;
 	role: PlayroomTokenRole;
 	nineTails?: NineTailsSeat;
+	nineTailsSolo?: NineTailsSeat;
+	score4?: NineTailsSeat & { mode: Score4Mode };
 };
 
 export function getPlayerPresence(

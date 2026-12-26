@@ -1,18 +1,48 @@
 import React, { useCallback, useState } from "react";
-import type { Message, Score4TwoPlayerSlot, Score4TwoPlayerState } from "../../shared";
+import type { Message, Score4Mode, Score4Record, Score4TwoPlayerSlot } from "../../shared";
 import { useUserContext } from "../contexts/UserContext";
 // @ts-expect-error - JSX game module is intentionally imported from transferred game sources.
 import Score4SinglePlayer from "../games/Score4SinglePlayer";
 import Score4TwoPlayer from "../games/Score4TwoPlayer";
-import type { BootstrapIdentity } from "../portal/bootstrap";
+import { bootstrapOptions, type BootstrapIdentity } from "../portal/bootstrap";
 import { GameArena, type GameRoomProps } from "../portal/GameArena";
 import { PortalStage } from "../portal/PortalStage";
 import { usePortalRoom } from "../portal/usePortalRoom";
 
 const GAME_AREA_LABEL = "Score4 game area";
 
+function useScore4Room(roomOptions: Omit<GameRoomProps, "isChatOpen" | "soundOn">, mode: Score4Mode) {
+	const [record, setRecord] = useState<Score4Record | null>(null);
+	const [error, setError] = useState("");
+	const portalRoom = usePortalRoom({
+		...roomOptions,
+		onRoomOpen: (send) => {
+			setError("");
+			send({ type: "score4-join", token: bootstrapOptions.token, spectatorId: bootstrapOptions.spectatorId, mode });
+		},
+		onGameMessage: (message: Message) => {
+			if (message.type === "score4-error") {
+				setError(message.reason);
+			} else if (message.type === "score4-state" && message.record.mode === mode &&
+				message.record.playroomSessionId === roomOptions.identity?.playroomSessionId) {
+				setRecord(message.record);
+			}
+		},
+	});
+	const { publish } = portalRoom;
+	const move = useCallback((matchId: string, revision: number, column: number) => {
+		setError("");
+		publish({ type: "score4-move", mode, matchId, revision, column });
+	}, [mode, publish]);
+	const rematch = useCallback((matchId: string) => {
+		setError("");
+		publish({ type: "score4-rematch", mode, matchId });
+	}, [mode, publish]);
+	return { portalRoom, record, error, move, rematch };
+}
+
 function Score4SoloRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) {
-	const portalRoom = usePortalRoom(roomOptions);
+	const { portalRoom, record, error, move, rematch } = useScore4Room(roomOptions, "solo");
 	const { publish } = portalRoom;
 	const { identity } = roomOptions;
 	const { getUserProfileById } = useUserContext();
@@ -28,7 +58,11 @@ function Score4SoloRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) 
 
 	return (
 		<PortalStage portalRoom={portalRoom} isChatOpen={isChatOpen} gameLabel={GAME_AREA_LABEL}>
+			{error && <div role="alert">{error}</div>}
 			<Score4SinglePlayer
+				record={record}
+				onMove={move}
+				onRematch={rematch}
 				initialSparks={myProfile?.score ?? 0}
 				initialGamingScore={myProfile?.gamingscore ?? 0}
 				onUserGamingScoreChange={publishUserGamingScoreChange}
@@ -40,29 +74,9 @@ function Score4SoloRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) 
 
 function Score4DuelRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) {
 	const { identity } = roomOptions;
-	const [twoPlayerState, setTwoPlayerState] = useState<Score4TwoPlayerState | null>(null);
-	const portalRoom = usePortalRoom({
-		...roomOptions,
-		onGameMessage: (message: Message) => {
-			if (message.type !== "score4-two-player-state") return;
-			if (!identity || message.playroomSessionId !== identity.playroomSessionId) return;
-			setTwoPlayerState(message.state);
-		},
-	});
+	const { portalRoom, record, error, move, rematch } = useScore4Room(roomOptions, "duel");
 	const { publish } = portalRoom;
 	const { session, getUserProfileById } = useUserContext();
-
-	const publishTwoPlayerState = useCallback(
-		(nextState: Score4TwoPlayerState) => {
-			if (!identity) return;
-			publish({
-				type: "score4-two-player-state",
-				playroomSessionId: identity.playroomSessionId,
-				state: nextState,
-			});
-		},
-		[identity, publish],
-	);
 
 	const publishTwoPlayerSessionWinner = useCallback(
 		(winner: Score4TwoPlayerSlot) => {
@@ -78,12 +92,14 @@ function Score4DuelRoom({ isChatOpen, soundOn, ...roomOptions }: GameRoomProps) 
 
 	return (
 		<PortalStage portalRoom={portalRoom} isChatOpen={isChatOpen} gameLabel={GAME_AREA_LABEL}>
+			{error && <div role="alert">{error}</div>}
 			<Score4TwoPlayer
 				identity={identity}
 				session={session}
 				getUserProfileById={getUserProfileById}
-				remoteState={twoPlayerState}
-				onPublishState={publishTwoPlayerState}
+				record={record}
+				onMove={move}
+				onRematch={rematch}
 				onSessionWinner={publishTwoPlayerSessionWinner}
 				soundOn={soundOn}
 			/>

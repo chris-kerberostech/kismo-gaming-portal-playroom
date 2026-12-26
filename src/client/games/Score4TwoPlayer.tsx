@@ -5,6 +5,7 @@ import {
 	PlayroomTokenRole,
 	type PlayroomUserProfile,
 	type PlayroomUsersSessionInfo,
+	type Score4Record,
 	type Score4TwoPlayerCell,
 	type Score4TwoPlayerSlot,
 	type Score4TwoPlayerState,
@@ -34,8 +35,9 @@ type Score4TwoPlayerProps = {
 	identity: Identity | null;
 	session: PlayroomUsersSessionInfo | null;
 	getUserProfileById: (userId: string) => PlayroomUserProfile | null;
-	remoteState: Score4TwoPlayerState | null;
-	onPublishState: (state: Score4TwoPlayerState) => void;
+	record: Score4Record | null;
+	onMove: (matchId: string, revision: number, column: number) => void;
+	onRematch: (matchId: string) => void;
 	onSessionWinner: (winner: Score4TwoPlayerSlot) => void;
 	soundOn: boolean;
 };
@@ -58,83 +60,6 @@ function createInitialState(): Score4TwoPlayerState {
 	};
 }
 
-function dropInColumn(
-	board: Score4TwoPlayerCell[][],
-	column: number,
-	token: Score4TwoPlayerSlot,
-): Score4TwoPlayerCell[][] | null {
-	for (let row = board.length - 1; row >= 0; row -= 1) {
-		if (board[row]?.[column] !== null) continue;
-		const next = board.map((existing) => [...existing]);
-		next[row]![column] = token;
-		return next;
-	}
-	return null;
-}
-
-function hasWinner(board: Score4TwoPlayerCell[][], token: Score4TwoPlayerSlot): boolean {
-	const rows = board.length;
-	const cols = board[0]?.length ?? 0;
-
-	for (let r = 0; r < rows; r += 1) {
-		for (let c = 0; c <= cols - 4; c += 1) {
-			if (
-				board[r]?.[c] === token &&
-				board[r]?.[c + 1] === token &&
-				board[r]?.[c + 2] === token &&
-				board[r]?.[c + 3] === token
-			) {
-				return true;
-			}
-		}
-	}
-
-	for (let c = 0; c < cols; c += 1) {
-		for (let r = 0; r <= rows - 4; r += 1) {
-			if (
-				board[r]?.[c] === token &&
-				board[r + 1]?.[c] === token &&
-				board[r + 2]?.[c] === token &&
-				board[r + 3]?.[c] === token
-			) {
-				return true;
-			}
-		}
-	}
-
-	for (let r = 0; r <= rows - 4; r += 1) {
-		for (let c = 0; c <= cols - 4; c += 1) {
-			if (
-				board[r]?.[c] === token &&
-				board[r + 1]?.[c + 1] === token &&
-				board[r + 2]?.[c + 2] === token &&
-				board[r + 3]?.[c + 3] === token
-			) {
-				return true;
-			}
-		}
-	}
-
-	for (let r = 3; r < rows; r += 1) {
-		for (let c = 0; c <= cols - 4; c += 1) {
-			if (
-				board[r]?.[c] === token &&
-				board[r - 1]?.[c + 1] === token &&
-				board[r - 2]?.[c + 2] === token &&
-				board[r - 3]?.[c + 3] === token
-			) {
-				return true;
-			}
-		}
-	}
-
-	return false;
-}
-
-function boardIsFull(board: Score4TwoPlayerCell[][]): boolean {
-	return board.every((row) => row.every((cell) => cell !== null));
-}
-
 function toBoardClasses(board: Score4TwoPlayerCell[][]): Array<Array<"fuchsia" | "blue" | null>> {
 	return board.map((row) =>
 		row.map((cell) => {
@@ -146,14 +71,16 @@ function toBoardClasses(board: Score4TwoPlayerCell[][]): Array<Array<"fuchsia" |
 }
 
 export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
-	const { identity, session, getUserProfileById, remoteState, onPublishState, onSessionWinner, soundOn } =
+	const { identity, session, getUserProfileById, record, onMove, onRematch, onSessionWinner, soundOn } =
 		props;
-	const [state, setState] = useState<Score4TwoPlayerState>(createInitialState);
+	const [emptyState] = useState<Score4TwoPlayerState>(createInitialState);
+	const state = record?.game ?? emptyState;
+	const [movePending, setMovePending] = useState(false);
+	const pendingMoveRef = useRef<{ matchId: string; revision: number } | null>(null);
 	const playerOneMoveSoundRef = useRef<HTMLAudioElement | null>(null);
 	const playerTwoMoveSoundRef = useRef<HTMLAudioElement | null>(null);
 	const previousBoardRef = useRef<Score4TwoPlayerCell[][] | null>(null);
-	const lastWinnerUpdateAtRef = useRef<number | null>(null);
-	const localWinnerStateUpdatedAtRef = useRef<number | null>(null);
+	const lastWinnerMatchRef = useRef<string | null>(null);
 	const lastOutcomeBannerUpdatedAtRef = useRef<number | null>(null);
 	const lastSpectatorPopupUpdatedAtRef = useRef<number | null>(null);
 	const [banner, setBanner] = useState<{
@@ -167,11 +94,6 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 		open: false,
 		winner: null,
 	});
-
-	useEffect(() => {
-		if (!remoteState) return;
-		setState(remoteState);
-	}, [remoteState]);
 
 	useEffect(() => {
 		const allAudio = [playerOneMoveSoundRef.current, playerTwoMoveSoundRef.current].filter(
@@ -223,8 +145,8 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 	}, [state.board]);
 
 	const me = identity ? normalizeUserId(identity.userId) : null;
-	const playerOneId = session?.playerOneUserId ?? null;
-	const playerTwoId = session?.playerTwoUserId ?? null;
+	const playerOneId = record?.playerOneUserId ?? null;
+	const playerTwoId = record?.playerTwoUserId ?? null;
 
 	const mySlot: Score4TwoPlayerSlot | null = useMemo(() => {
 		if (!me) return null;
@@ -238,14 +160,16 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 		(!mySlot && Boolean(identity));
 
 	useEffect(() => {
-		if (state.status !== "won" || !state.winner) return;
-		if (mySlot !== state.winner) return;
-		if (localWinnerStateUpdatedAtRef.current !== state.updatedAt) return;
-		if (lastWinnerUpdateAtRef.current === state.updatedAt) return;
-
-		lastWinnerUpdateAtRef.current = state.updatedAt;
+		const pending = pendingMoveRef.current;
+		if (!record || !pending) return;
+		pendingMoveRef.current = null;
+		setMovePending(false);
+		if (record.game.id !== pending.matchId || record.game.revision !== pending.revision + 1 ||
+			state.status !== "won" || !state.winner || mySlot !== state.winner ||
+			lastWinnerMatchRef.current === record.game.id) return;
+		lastWinnerMatchRef.current = record.game.id;
 		onSessionWinner(state.winner);
-	}, [mySlot, onSessionWinner, state.status, state.updatedAt, state.winner]);
+	}, [record, mySlot, onSessionWinner, state.status, state.updatedAt, state.winner]);
 
 	useEffect(() => {
 		if (state.status === "playing") {
@@ -290,6 +214,8 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 	const bothPlayersPresent = Boolean(playerOneId && playerTwoId);
 	const canPlay =
 		bothPlayersPresent &&
+		Boolean(record?.startedAt) &&
+		!movePending &&
 		!isSpectator &&
 		mySlot !== null &&
 		state.status === "playing" &&
@@ -338,33 +264,15 @@ export default function Score4TwoPlayer(props: Score4TwoPlayerProps) {
 	})();
 
 	const handleMove = (column: number) => {
-		if (!canPlay || !mySlot) return;
-		const nextBoard = dropInColumn(state.board, column, mySlot);
-		if (!nextBoard) return;
-
-		const winner = hasWinner(nextBoard, mySlot) ? mySlot : null;
-		const isDraw = !winner && boardIsFull(nextBoard);
-		const nextState: Score4TwoPlayerState = {
-			board: nextBoard,
-			turn: winner || isDraw ? state.turn : state.turn === "player_one" ? "player_two" : "player_one",
-			status: winner ? "won" : isDraw ? "draw" : "playing",
-			winner,
-			updatedAt: Date.now(),
-		};
-
-		if (winner === mySlot) {
-			localWinnerStateUpdatedAtRef.current = nextState.updatedAt;
-		}
-
-		setState(nextState);
-		onPublishState(nextState);
+		if (!canPlay || !record || record.game.board[0]?.[column] !== null) return;
+		pendingMoveRef.current = { matchId: record.game.id, revision: record.game.revision };
+		setMovePending(true);
+		onMove(record.game.id, record.game.revision, column);
 	};
 
 	const handleReset = () => {
-		if (isSpectator) return;
-		const nextState = createInitialState();
-		setState(nextState);
-		onPublishState(nextState);
+		if (isSpectator || !record) return;
+		onRematch(record.game.id);
 	};
 
 	return (

@@ -72,12 +72,17 @@ each win is worth 1 gaming score point. It was brought over from the standalone
 - `src/ninetails/`: rules engine, shared by browser and server.
 - `src/client/games/ninetails/`: card table, shown inside a shadow root so its
   styles (`public/ninetails/table.css`) stay separate from the portal's.
-- `src/server/ninetails-host.ts`: two-player matches. The server holds the deck,
-  sends each player only their own hand, runs the 90-second turn clock and
-  awards the win. Spectators see no hands.
+- `src/server/ninetails-host.ts` and `src/server/ninetails-solo-host.ts`: the
+  server runs matches and holds the deck. Players see only their own hands;
+  spectators see no hands.
 
-Single-player runs in the browser. Run the server tests with
-`node --test src/server/*.test.mjs`.
+Run the server tests with `node --test src/server/*.test.mjs`.
+
+## Game statistics
+
+Score4 and Nine Tails track solo and duel matches in SQL. Writes are queued for
+retry and remain separate from the existing DynamoDB score updates. Matches
+already in progress before tracking was enabled are not backfilled.
 
 ## Player connection status
 

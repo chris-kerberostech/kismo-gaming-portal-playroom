@@ -54,6 +54,24 @@ export type Score4TwoPlayerState = {
 	updatedAt: number;
 };
 
+export type Score4Mode = "solo" | "duel";
+
+export type Score4Game = Score4TwoPlayerState & {
+	id: string;
+	revision: number;
+};
+
+export type Score4Record = {
+	playroomSessionId: string;
+	mode: Score4Mode;
+	playerOneUserId: string | null;
+	playerTwoUserId: string | null;
+	game: Score4Game;
+	startedAt: string | null;
+	abandonedAt: string | null;
+	botDeadline: number | null;
+};
+
 export type Message =
 	| {
 			type: "add";
@@ -107,9 +125,44 @@ export type Message =
 			winner: Score4TwoPlayerSlot;
 	  }
 	| {
+			type: "score4-join";
+			token: string;
+			spectatorId: string;
+			mode: Score4Mode;
+	  }
+	| {
+			type: "score4-move";
+			mode: Score4Mode;
+			matchId: string;
+			revision: number;
+			column: number;
+	  }
+	| {
+			type: "score4-rematch";
+			mode: Score4Mode;
+			matchId: string;
+	  }
+	| { type: "score4-state"; record: Score4Record }
+	| { type: "score4-error"; reason: string }
+	| {
 			type: "ninetails-join";
 			token: string;
 			spectatorId: string;
+	  }
+	| {
+			type: "ninetails-solo-join";
+			token: string;
+			spectatorId: string;
+	  }
+	| {
+			type: "ninetails-solo-action";
+			matchId: string;
+			expectedRevision: number;
+			action: Action;
+	  }
+	| {
+			type: "ninetails-solo-rematch";
+			matchId: string;
 	  }
 	| {
 			type: "ninetails-action";
