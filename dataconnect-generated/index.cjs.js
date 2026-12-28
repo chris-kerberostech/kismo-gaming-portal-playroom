@@ -734,6 +734,90 @@ exports.deletePlayroomSession = function deletePlayroomSession(dcOrVars, vars) {
 }
 ;
 
+const ensureGameCatalogEntryRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'EnsureGameCatalogEntry', inputVars);
+}
+ensureGameCatalogEntryRef.operationName = 'EnsureGameCatalogEntry';
+exports.ensureGameCatalogEntryRef = ensureGameCatalogEntryRef;
+
+exports.ensureGameCatalogEntry = function ensureGameCatalogEntry(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(ensureGameCatalogEntryRef(dcInstance, inputVars));
+}
+;
+
+const createGameMatchRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateGameMatch', inputVars);
+}
+createGameMatchRef.operationName = 'CreateGameMatch';
+exports.createGameMatchRef = createGameMatchRef;
+
+exports.createGameMatch = function createGameMatch(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createGameMatchRef(dcInstance, inputVars));
+}
+;
+
+const recordGameMatchPlayerRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RecordGameMatchPlayer', inputVars);
+}
+recordGameMatchPlayerRef.operationName = 'RecordGameMatchPlayer';
+exports.recordGameMatchPlayerRef = recordGameMatchPlayerRef;
+
+exports.recordGameMatchPlayer = function recordGameMatchPlayer(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(recordGameMatchPlayerRef(dcInstance, inputVars));
+}
+;
+
+const startGameMatchRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'StartGameMatch', inputVars);
+}
+startGameMatchRef.operationName = 'StartGameMatch';
+exports.startGameMatchRef = startGameMatchRef;
+
+exports.startGameMatch = function startGameMatch(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(startGameMatchRef(dcInstance, inputVars));
+}
+;
+
+const finishGameMatchRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'FinishGameMatch', inputVars);
+}
+finishGameMatchRef.operationName = 'FinishGameMatch';
+exports.finishGameMatchRef = finishGameMatchRef;
+
+exports.finishGameMatch = function finishGameMatch(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(finishGameMatchRef(dcInstance, inputVars));
+}
+;
+
+const abandonGameMatchRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'AbandonGameMatch', inputVars);
+}
+abandonGameMatchRef.operationName = 'AbandonGameMatch';
+exports.abandonGameMatchRef = abandonGameMatchRef;
+
+exports.abandonGameMatch = function abandonGameMatch(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(abandonGameMatchRef(dcInstance, inputVars));
+}
+;
+
 const getUserRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -746,6 +830,21 @@ exports.getUser = function getUser(dcOrVars, varsOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getOnlinePlayersRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetOnlinePlayers');
+}
+getOnlinePlayersRef.operationName = 'GetOnlinePlayers';
+exports.getOnlinePlayersRef = getOnlinePlayersRef;
+
+exports.getOnlinePlayers = function getOnlinePlayers(dcOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
+  return executeQuery(getOnlinePlayersRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 
@@ -1361,5 +1460,80 @@ exports.getActivePlayroomSessionByPlayroomSessionId = function getActivePlayroom
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getActivePlayroomSessionByPlayroomSessionIdRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listGamesWithStatsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListGamesWithStats');
+}
+listGamesWithStatsRef.operationName = 'ListGamesWithStats';
+exports.listGamesWithStatsRef = listGamesWithStatsRef;
+
+exports.listGamesWithStats = function listGamesWithStats(dcOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
+  return executeQuery(listGamesWithStatsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getLatestGameParticipationRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetLatestGameParticipation', inputVars);
+}
+getLatestGameParticipationRef.operationName = 'GetLatestGameParticipation';
+exports.getLatestGameParticipationRef = getLatestGameParticipationRef;
+
+exports.getLatestGameParticipation = function getLatestGameParticipation(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getLatestGameParticipationRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listGameLeaderboardRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListGameLeaderboard', inputVars);
+}
+listGameLeaderboardRef.operationName = 'ListGameLeaderboard';
+exports.listGameLeaderboardRef = listGameLeaderboardRef;
+
+exports.listGameLeaderboard = function listGameLeaderboard(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listGameLeaderboardRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listUserGameWinsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListUserGameWins', inputVars);
+}
+listUserGameWinsRef.operationName = 'ListUserGameWins';
+exports.listUserGameWinsRef = listUserGameWinsRef;
+
+exports.listUserGameWins = function listUserGameWins(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listUserGameWinsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getGameMatchTrackingStateRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetGameMatchTrackingState', inputVars);
+}
+getGameMatchTrackingStateRef.operationName = 'GetGameMatchTrackingState';
+exports.getGameMatchTrackingStateRef = getGameMatchTrackingStateRef;
+
+exports.getGameMatchTrackingState = function getGameMatchTrackingState(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getGameMatchTrackingStateRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;

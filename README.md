@@ -41,6 +41,49 @@ A live public deployment of this template is available at [https://durable-chat-
    npx wrangler tail
    ```
 
+## Games
+
+The games portal selects a game with the `gamename` query parameter in the iframe
+URL: `score4` or `nineTails` (not case-sensitive). A missing `gamename` loads
+`score4`, and an unrecognised one shows an "Unknown game" message.
+
+The client is organised as follows:
+
+- `src/client/index.tsx`: verifies access and picks the game page.
+- `src/client/portal/`: shared by all games (header, chat, presence and the
+  realtime room).
+- `src/client/pages/`: one page per game, listed in `registry.ts`.
+
+To add a game:
+
+1. Create `src/client/pages/<Game>Page.tsx` that renders `GameArena` with a
+   single-player room and a two-player room (see `Score4Page.tsx`). Send moves
+   with `publish` and receive them with `onGameMessage`.
+2. Add its lowercase `gamename` to `registry.ts`.
+3. Add its move message types to `src/shared.ts` and handle them in
+   `src/server/index.ts`. The server relays only the message types it knows.
+
+## 9 Tails
+
+9 Tails is the "no points" game: the first player to empty their hand wins, and
+each win is worth 1 gaming score point. It was brought over from the standalone
+`nine-tails-game` project.
+
+- `src/ninetails/`: rules engine, shared by browser and server.
+- `src/client/games/ninetails/`: card table, shown inside a shadow root so its
+  styles (`public/ninetails/table.css`) stay separate from the portal's.
+- `src/server/ninetails-host.ts` and `src/server/ninetails-solo-host.ts`: the
+  server runs matches and holds the deck. Players see only their own hands;
+  spectators see no hands.
+
+Run the server tests with `node --test src/server/*.test.mjs`.
+
+## Game statistics
+
+Score4 and Nine Tails track solo and duel matches in SQL. Writes are queued for
+retry and remain separate from the existing DynamoDB score updates. Matches
+already in progress before tracking was enabled are not backfilled.
+
 ## Player connection status
 
 In two-player and spectator modes, the playroom shows whether each player has an

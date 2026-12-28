@@ -22,6 +22,15 @@ export enum NotificationType {
 
 
 
+export interface AbandonGameMatchData {
+  _execute?: number | null;
+}
+
+export interface AbandonGameMatchVariables {
+  matchId: UUIDString;
+  finishedAt: TimestampString;
+}
+
 export interface AcceptFriendWithRequestBidirectionalData {
   _execute?: number | null;
 }
@@ -114,6 +123,18 @@ export interface CreateChatroomVariables {
   imageUrl?: string | null;
   description?: string | null;
   imageAtribution?: string | null;
+}
+
+export interface CreateGameMatchData {
+  match?: unknown | null;
+}
+
+export interface CreateGameMatchVariables {
+  id: UUIDString;
+  gameName: string;
+  mode: string;
+  playroomSessionKey: string;
+  createdAt: TimestampString;
 }
 
 export interface CreateNotificationData {
@@ -247,6 +268,15 @@ export interface DeletePlayroomSpectatorsVariables {
   id: UUIDString;
 }
 
+export interface EnsureGameCatalogEntryData {
+  entry?: unknown | null;
+}
+
+export interface EnsureGameCatalogEntryVariables {
+  gameName: string;
+  gameTitle: string;
+}
+
 export interface FetchPlayroomCreatorTokenData {
   playroomSession?: {
     jwtTokenCreator: string;
@@ -347,10 +377,48 @@ export interface FetchPlayroomSpectatorsVariables {
   id: UUIDString;
 }
 
+export interface FinishGameMatchData {
+  _execute?: number | null;
+}
+
+export interface FinishGameMatchVariables {
+  matchId: UUIDString;
+  finishedAt: TimestampString;
+  finishKind: string;
+  winnerUserId?: UUIDString | null;
+}
+
 export interface FriendWith_Key {
   userId: UUIDString;
   friendWithUserId: UUIDString;
   __typename?: 'FriendWith_Key';
+}
+
+export interface GameMatchPlayer_Key {
+  gameMatchId: UUIDString;
+  userId: UUIDString;
+  __typename?: 'GameMatchPlayer_Key';
+}
+
+export interface GameMatch_Key {
+  id: UUIDString;
+  __typename?: 'GameMatch_Key';
+}
+
+export interface GamePlayerStat_Key {
+  gameId: UUIDString;
+  userId: UUIDString;
+  __typename?: 'GamePlayerStat_Key';
+}
+
+export interface GameStat_Key {
+  gameId: UUIDString;
+  __typename?: 'GameStat_Key';
+}
+
+export interface Game_Key {
+  id: UUIDString;
+  __typename?: 'Game_Key';
 }
 
 export interface GetActivePlayroomSessionByPlayroomSessionIdData {
@@ -459,6 +527,63 @@ export interface GetFriendWithData {
 export interface GetFriendWithVariables {
   userId: UUIDString;
   friendWithUserId: UUIDString;
+}
+
+export interface GetGameMatchTrackingStateData {
+  gameMatch?: {
+    id: UUIDString;
+    status: string;
+    mode: string;
+    createdAt: TimestampString;
+    startedAt?: TimestampString | null;
+    finishedAt?: TimestampString | null;
+    finishKind?: string | null;
+    winnerUserId?: UUIDString | null;
+    game: {
+      id: UUIDString;
+      gameName: string;
+    } & Game_Key;
+    playroomSessionKey: string;
+    playroomSessionId?: UUIDString | null;
+    gameMatchPlayers_on_gameMatch: ({
+      userId: UUIDString;
+      joinedAt: TimestampString;
+      outcome?: string | null;
+      pointsEarned: Int64String;
+    })[];
+  } & GameMatch_Key;
+}
+
+export interface GetGameMatchTrackingStateVariables {
+  id: UUIDString;
+}
+
+export interface GetLatestGameParticipationData {
+  gameMatchPlayers: ({
+    joinedAt: TimestampString;
+    gameMatch: {
+      game: {
+        id: UUIDString;
+        gameName: string;
+        gameTitle: string;
+      } & Game_Key;
+    };
+  })[];
+}
+
+export interface GetLatestGameParticipationVariables {
+  userId: UUIDString;
+}
+
+export interface GetOnlinePlayersData {
+  onlineUsers: ({
+    id: UUIDString;
+    name: string;
+    imageUrl: string;
+  } & User_Key)[];
+  onlineCount: ({
+    _count: number;
+  })[];
 }
 
 export interface GetPlayroomSessionByPlayroomSessionIdData {
@@ -767,6 +892,38 @@ export interface ListFriendWithByUserVariables {
   offset?: number | null;
 }
 
+export interface ListGameLeaderboardData {
+  gamePlayerStats: ({
+    userId: UUIDString;
+    wins: Int64String;
+    pointsEarned: Int64String;
+    user: {
+      id: UUIDString;
+      name: string;
+      imageUrl: string;
+    } & User_Key;
+  })[];
+}
+
+export interface ListGameLeaderboardVariables {
+  gameId: UUIDString;
+  limit: number;
+}
+
+export interface ListGamesWithStatsData {
+  games: ({
+    id: UUIDString;
+    gameName: string;
+    gameTitle: string;
+    gameStat_on_game?: {
+      sessionsPlayed: Int64String;
+      usersPlayed: Int64String;
+      totalPointsEarned: Int64String;
+      updatedAt: TimestampString;
+    };
+  } & Game_Key)[];
+}
+
 export interface ListMyChatroomsData {
   chatroomMembers: ({
     chatroom: {
@@ -942,6 +1099,22 @@ export interface ListRoomTagsByPrefixVariables {
   offset: number;
 }
 
+export interface ListUserGameWinsData {
+  gamePlayerStats: ({
+    wins: Int64String;
+    pointsEarned: Int64String;
+    game: {
+      id: UUIDString;
+      gameName: string;
+      gameTitle: string;
+    } & Game_Key;
+  })[];
+}
+
+export interface ListUserGameWinsVariables {
+  userId: UUIDString;
+}
+
 export interface MarkAllNotificationsReadData {
   userNotification_updateMany: number;
 }
@@ -992,6 +1165,16 @@ export interface RecordChatroomVisitVariables {
   userId: UUIDString;
   chatroomId: UUIDString;
   visitedAt: TimestampString;
+}
+
+export interface RecordGameMatchPlayerData {
+  _execute?: number | null;
+}
+
+export interface RecordGameMatchPlayerVariables {
+  matchId: UUIDString;
+  userId: UUIDString;
+  joinedAt: TimestampString;
 }
 
 export interface RecordRoomTagAccessData {
@@ -1081,6 +1264,15 @@ export interface SendMessageVariables {
   senderId: UUIDString;
   text?: string | null;
   imageUrl?: string | null;
+}
+
+export interface StartGameMatchData {
+  _execute?: number | null;
+}
+
+export interface StartGameMatchVariables {
+  matchId: UUIDString;
+  startedAt: TimestampString;
 }
 
 export interface TrimOldVisitsData {
@@ -1874,6 +2066,78 @@ export const deletePlayroomSessionRef: DeletePlayroomSessionRef;
 export function deletePlayroomSession(vars: DeletePlayroomSessionVariables): MutationPromise<DeletePlayroomSessionData, DeletePlayroomSessionVariables>;
 export function deletePlayroomSession(dc: DataConnect, vars: DeletePlayroomSessionVariables): MutationPromise<DeletePlayroomSessionData, DeletePlayroomSessionVariables>;
 
+interface EnsureGameCatalogEntryRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: EnsureGameCatalogEntryVariables): MutationRef<EnsureGameCatalogEntryData, EnsureGameCatalogEntryVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: EnsureGameCatalogEntryVariables): MutationRef<EnsureGameCatalogEntryData, EnsureGameCatalogEntryVariables>;
+  operationName: string;
+}
+export const ensureGameCatalogEntryRef: EnsureGameCatalogEntryRef;
+
+export function ensureGameCatalogEntry(vars: EnsureGameCatalogEntryVariables): MutationPromise<EnsureGameCatalogEntryData, EnsureGameCatalogEntryVariables>;
+export function ensureGameCatalogEntry(dc: DataConnect, vars: EnsureGameCatalogEntryVariables): MutationPromise<EnsureGameCatalogEntryData, EnsureGameCatalogEntryVariables>;
+
+interface CreateGameMatchRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateGameMatchVariables): MutationRef<CreateGameMatchData, CreateGameMatchVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateGameMatchVariables): MutationRef<CreateGameMatchData, CreateGameMatchVariables>;
+  operationName: string;
+}
+export const createGameMatchRef: CreateGameMatchRef;
+
+export function createGameMatch(vars: CreateGameMatchVariables): MutationPromise<CreateGameMatchData, CreateGameMatchVariables>;
+export function createGameMatch(dc: DataConnect, vars: CreateGameMatchVariables): MutationPromise<CreateGameMatchData, CreateGameMatchVariables>;
+
+interface RecordGameMatchPlayerRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordGameMatchPlayerVariables): MutationRef<RecordGameMatchPlayerData, RecordGameMatchPlayerVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RecordGameMatchPlayerVariables): MutationRef<RecordGameMatchPlayerData, RecordGameMatchPlayerVariables>;
+  operationName: string;
+}
+export const recordGameMatchPlayerRef: RecordGameMatchPlayerRef;
+
+export function recordGameMatchPlayer(vars: RecordGameMatchPlayerVariables): MutationPromise<RecordGameMatchPlayerData, RecordGameMatchPlayerVariables>;
+export function recordGameMatchPlayer(dc: DataConnect, vars: RecordGameMatchPlayerVariables): MutationPromise<RecordGameMatchPlayerData, RecordGameMatchPlayerVariables>;
+
+interface StartGameMatchRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: StartGameMatchVariables): MutationRef<StartGameMatchData, StartGameMatchVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: StartGameMatchVariables): MutationRef<StartGameMatchData, StartGameMatchVariables>;
+  operationName: string;
+}
+export const startGameMatchRef: StartGameMatchRef;
+
+export function startGameMatch(vars: StartGameMatchVariables): MutationPromise<StartGameMatchData, StartGameMatchVariables>;
+export function startGameMatch(dc: DataConnect, vars: StartGameMatchVariables): MutationPromise<StartGameMatchData, StartGameMatchVariables>;
+
+interface FinishGameMatchRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: FinishGameMatchVariables): MutationRef<FinishGameMatchData, FinishGameMatchVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: FinishGameMatchVariables): MutationRef<FinishGameMatchData, FinishGameMatchVariables>;
+  operationName: string;
+}
+export const finishGameMatchRef: FinishGameMatchRef;
+
+export function finishGameMatch(vars: FinishGameMatchVariables): MutationPromise<FinishGameMatchData, FinishGameMatchVariables>;
+export function finishGameMatch(dc: DataConnect, vars: FinishGameMatchVariables): MutationPromise<FinishGameMatchData, FinishGameMatchVariables>;
+
+interface AbandonGameMatchRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: AbandonGameMatchVariables): MutationRef<AbandonGameMatchData, AbandonGameMatchVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: AbandonGameMatchVariables): MutationRef<AbandonGameMatchData, AbandonGameMatchVariables>;
+  operationName: string;
+}
+export const abandonGameMatchRef: AbandonGameMatchRef;
+
+export function abandonGameMatch(vars: AbandonGameMatchVariables): MutationPromise<AbandonGameMatchData, AbandonGameMatchVariables>;
+export function abandonGameMatch(dc: DataConnect, vars: AbandonGameMatchVariables): MutationPromise<AbandonGameMatchData, AbandonGameMatchVariables>;
+
 interface GetUserRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: GetUserVariables): QueryRef<GetUserData, GetUserVariables>;
@@ -1885,6 +2149,18 @@ export const getUserRef: GetUserRef;
 
 export function getUser(vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
 export function getUser(dc: DataConnect, vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+
+interface GetOnlinePlayersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetOnlinePlayersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetOnlinePlayersData, undefined>;
+  operationName: string;
+}
+export const getOnlinePlayersRef: GetOnlinePlayersRef;
+
+export function getOnlinePlayers(options?: ExecuteQueryOptions): QueryPromise<GetOnlinePlayersData, undefined>;
+export function getOnlinePlayers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetOnlinePlayersData, undefined>;
 
 interface GetRoomGlobalStatsRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -2377,4 +2653,64 @@ export const getActivePlayroomSessionByPlayroomSessionIdRef: GetActivePlayroomSe
 
 export function getActivePlayroomSessionByPlayroomSessionId(vars: GetActivePlayroomSessionByPlayroomSessionIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetActivePlayroomSessionByPlayroomSessionIdData, GetActivePlayroomSessionByPlayroomSessionIdVariables>;
 export function getActivePlayroomSessionByPlayroomSessionId(dc: DataConnect, vars: GetActivePlayroomSessionByPlayroomSessionIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetActivePlayroomSessionByPlayroomSessionIdData, GetActivePlayroomSessionByPlayroomSessionIdVariables>;
+
+interface ListGamesWithStatsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListGamesWithStatsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListGamesWithStatsData, undefined>;
+  operationName: string;
+}
+export const listGamesWithStatsRef: ListGamesWithStatsRef;
+
+export function listGamesWithStats(options?: ExecuteQueryOptions): QueryPromise<ListGamesWithStatsData, undefined>;
+export function listGamesWithStats(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListGamesWithStatsData, undefined>;
+
+interface GetLatestGameParticipationRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetLatestGameParticipationVariables): QueryRef<GetLatestGameParticipationData, GetLatestGameParticipationVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetLatestGameParticipationVariables): QueryRef<GetLatestGameParticipationData, GetLatestGameParticipationVariables>;
+  operationName: string;
+}
+export const getLatestGameParticipationRef: GetLatestGameParticipationRef;
+
+export function getLatestGameParticipation(vars: GetLatestGameParticipationVariables, options?: ExecuteQueryOptions): QueryPromise<GetLatestGameParticipationData, GetLatestGameParticipationVariables>;
+export function getLatestGameParticipation(dc: DataConnect, vars: GetLatestGameParticipationVariables, options?: ExecuteQueryOptions): QueryPromise<GetLatestGameParticipationData, GetLatestGameParticipationVariables>;
+
+interface ListGameLeaderboardRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListGameLeaderboardVariables): QueryRef<ListGameLeaderboardData, ListGameLeaderboardVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListGameLeaderboardVariables): QueryRef<ListGameLeaderboardData, ListGameLeaderboardVariables>;
+  operationName: string;
+}
+export const listGameLeaderboardRef: ListGameLeaderboardRef;
+
+export function listGameLeaderboard(vars: ListGameLeaderboardVariables, options?: ExecuteQueryOptions): QueryPromise<ListGameLeaderboardData, ListGameLeaderboardVariables>;
+export function listGameLeaderboard(dc: DataConnect, vars: ListGameLeaderboardVariables, options?: ExecuteQueryOptions): QueryPromise<ListGameLeaderboardData, ListGameLeaderboardVariables>;
+
+interface ListUserGameWinsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListUserGameWinsVariables): QueryRef<ListUserGameWinsData, ListUserGameWinsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListUserGameWinsVariables): QueryRef<ListUserGameWinsData, ListUserGameWinsVariables>;
+  operationName: string;
+}
+export const listUserGameWinsRef: ListUserGameWinsRef;
+
+export function listUserGameWins(vars: ListUserGameWinsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserGameWinsData, ListUserGameWinsVariables>;
+export function listUserGameWins(dc: DataConnect, vars: ListUserGameWinsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserGameWinsData, ListUserGameWinsVariables>;
+
+interface GetGameMatchTrackingStateRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetGameMatchTrackingStateVariables): QueryRef<GetGameMatchTrackingStateData, GetGameMatchTrackingStateVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetGameMatchTrackingStateVariables): QueryRef<GetGameMatchTrackingStateData, GetGameMatchTrackingStateVariables>;
+  operationName: string;
+}
+export const getGameMatchTrackingStateRef: GetGameMatchTrackingStateRef;
+
+export function getGameMatchTrackingState(vars: GetGameMatchTrackingStateVariables, options?: ExecuteQueryOptions): QueryPromise<GetGameMatchTrackingStateData, GetGameMatchTrackingStateVariables>;
+export function getGameMatchTrackingState(dc: DataConnect, vars: GetGameMatchTrackingStateVariables, options?: ExecuteQueryOptions): QueryPromise<GetGameMatchTrackingStateData, GetGameMatchTrackingStateVariables>;
 

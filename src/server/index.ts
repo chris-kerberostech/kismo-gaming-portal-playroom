@@ -10,8 +10,11 @@ import {
 	PlayroomTokenRole,
 	type ChatMessage,
 	type Message,
+	type NineTailsSeat,
 	type PlayroomUserProfile,
 	type PlayroomUsersSessionInfo,
+	type Score4Mode,
+	type Score4Record,
 } from "../shared";
 import {
 	fetchUserProfileFromDataConnect,
@@ -19,7 +22,16 @@ import {
 	type FirebaseEnv,
 	verifyPlayroomTokenAccessWithDataConnect,
 } from "./firebase";
+import { nextGameStatAwareAlarm } from "./game-stat-alarm";
+import { flushGameStatOutbox, nextGameStatOutboxDeadline } from "./game-stat-outbox";
+import { writeGameStatEvent } from "./game-stat-writer";
+import { createNineTailsHost, type NineTailsRecord } from "./ninetails-host";
+import { initializeNineTailsStatStorage, saveNineTailsRecordWithStats } from "./ninetails-stat-storage";
+import { createNineTailsSoloHost, type NineTailsSoloRecord } from "./ninetails-solo-host";
+import { initializeNineTailsSoloStatStorage, saveNineTailsSoloWithStats } from "./ninetails-solo-stat-storage";
 import { getPlayerPresence, type PlayerConnectionState } from "./player-presence";
+import { createScore4Host } from "./score4-host";
+import { initializeScore4StatStorage, saveScore4RecordWithStats } from "./score4-stat-storage";
 
 const AUTH_COOKIE_NAME = "kp_auth";
 const AUTH_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 4;
@@ -836,6 +848,14 @@ export class Chat extends Server<Env> {
 	connectionUsers = new Map<string, { userId: string; playroomSessionId: string }>();
 	pendingScoreUpdates = new Map<string, number>();
 	pendingGamingScoreDeltas = new Map<string, number>();
+	statsFlush: Promise<void> | null = null;
+	alarmUpdate: Promise<void> = Promise.resolve();
+
+	hasTrackedGameMatches(): boolean {
+		return this.ctx.storage.sql.exec<{ present: number }>(
+			"SELECT 1 AS present FROM game_stat_tracked_matches LIMIT 1",
+		).toArray().length > 0;
+	}
 
 	isDevRuntime(): boolean {
 		const runtimeEnv = this.env as Partial<AuthEnv>;
@@ -1357,10 +1377,277 @@ export class Chat extends Server<Env> {
 				total_score = COALESCE(score, 0) + MAX(0, COALESCE(gamingscore, 0))`,
 		);
 
+		this.ctx.storage.sql.exec(
+			`CREATE TABLE IF NOT EXISTS ninetails_sessions (
+				playroom_session_id TEXT PRIMARY KEY,
+				record_json TEXT NOT NULL
+			)`,
+		);
+		initializeNineTailsStatStorage(this.ctx.storage.sql);
+		initializeNineTailsSoloStatStorage(this.ctx.storage.sql);
+		initializeScore4StatStorage(this.ctx.storage.sql);
+		if (nextGameStatOutboxDeadline(this.ctx.storage.sql) !== null ||
+			this.score4Host().nextBotDeadline() !== null || this.nineTailsSoloHost().nextDeadline() !== null) {
+			this.ctx.waitUntil(this.scheduleNineTailsAlarm());
+		}
+
 		// load the messages from the database
 		this.messages = this.ctx.storage.sql
 			.exec(`SELECT * FROM messages`)
 			.toArray() as ChatMessage[];
+	}
+
+	nineTailsHost() {
+		return createNineTailsHost({
+			load: (playroomSessionId) => {
+				const [row] = this.ctx.storage.sql
+					.exec(
+						`SELECT record_json FROM ninetails_sessions WHERE playroom_session_id = ?`,
+						playroomSessionId,
+					)
+					.toArray() as Array<{ record_json: string }>;
+				return row ? (JSON.parse(row.record_json) as NineTailsRecord) : null;
+			},
+			save: (playroomSessionId, record) => {
+				this.ctx.storage.transactionSync(() => saveNineTailsRecordWithStats(
+					this.ctx.storage.sql, playroomSessionId, record, Date.now(),
+				));
+			},
+			sessionIds: () =>
+				(
+					this.ctx.storage.sql
+						.exec(`SELECT playroom_session_id FROM ninetails_sessions`)
+						.toArray() as Array<{ playroom_session_id: string }>
+				).map((row) => row.playroom_session_id),
+			connections: () =>
+				Array.from(this.getConnections<PlayerConnectionState>(), (connection) =>
+					this.nineTailsConnection(connection),
+				),
+			nameOf: (userId) => this.loadUserProfile(userId)?.name ?? null,
+			onWin: (playroomSessionId, winner, userId) => {
+				this.incrementTwoPlayerSessionScore(playroomSessionId, winner);
+				const winnerProfile = this.updateUserGamingScore(userId, 1);
+				void updateKismoUserScoreInLambda({
+					env: this.env as AuthEnv,
+					userId,
+					updates: {
+						gamingscore: winnerProfile.gamingscore,
+						totalScore: winnerProfile.totalScore,
+					},
+					traceId: playroomSessionId,
+					context: "two_player_winner_increment",
+				});
+				this.broadcastUsersSync(playroomSessionId);
+			},
+			now: Date.now,
+		});
+	}
+
+	nineTailsConnection(connection: Connection<PlayerConnectionState>) {
+		return {
+			seat: connection.state?.nineTails ?? null,
+			send: (message: Message) => connection.send(JSON.stringify(message)),
+		};
+	}
+
+	nineTailsSoloHost() {
+		return createNineTailsSoloHost({
+			load: (key) => {
+				const row = this.ctx.storage.sql.exec<{ record_json: string }>(
+					"SELECT record_json FROM ninetails_solo_sessions WHERE session_key = ?", key,
+				).toArray()[0];
+				return row ? JSON.parse(row.record_json) as NineTailsSoloRecord : null;
+			},
+			save: (key, record, now) => this.ctx.storage.transactionSync(() =>
+				saveNineTailsSoloWithStats(this.ctx.storage.sql, key, record, now)),
+			keys: () => this.ctx.storage.sql.exec<{ session_key: string }>(
+				"SELECT session_key FROM ninetails_solo_sessions",
+			).toArray().map((row) => row.session_key),
+			connections: () => Array.from(this.getConnections<PlayerConnectionState>(), (connection) =>
+				this.nineTailsSoloConnection(connection)),
+			nameOf: (userId) => this.loadUserProfile(userId)?.name ?? null,
+			now: Date.now,
+		});
+	}
+
+	nineTailsSoloConnection(connection: Connection<PlayerConnectionState>) {
+		return {
+			seat: connection.state?.nineTailsSolo ?? null,
+			send: (message: Message) => connection.send(JSON.stringify(message)),
+		};
+	}
+
+	async joinNineTailsSolo(connection: Connection<PlayerConnectionState>, token: string, spectatorId: string) {
+		const identity = parsePlayroomTokenIdentity(token);
+		const access = identity
+			? await verifyPlayroomTokenAccessWithDataConnect(token, this.env as AuthEnv, spectatorId)
+			: null;
+		if (!identity || !access?.ok || identity.game.toLowerCase() !== "ninetails") {
+			connection.send(JSON.stringify({ type: "ninetails-error", reason: "Your seat could not be verified." } satisfies Message));
+			return;
+		}
+		const session = this.loadUsersSession(identity.playroomSessionId);
+		if (session?.playerOneUserId && session.playerTwoUserId) return;
+		const seat: NineTailsSeat = {
+			userId: this.normalizeUserId(identity.userId),
+			playroomSessionId: identity.playroomSessionId,
+			role: identity.role,
+		};
+		connection.setState({ ...(connection.state ?? seat), nineTailsSolo: seat });
+		await this.scheduleNineTailsAlarm(true);
+		this.nineTailsSoloHost().join(this.nineTailsSoloConnection(connection));
+		await this.scheduleNineTailsAlarm();
+	}
+
+	score4Host() {
+		return createScore4Host({
+			load: (key) => {
+				const row = this.ctx.storage.sql.exec<{ record_json: string }>(
+					"SELECT record_json FROM score4_sessions WHERE session_key = ?", key,
+				).toArray()[0];
+				return row ? JSON.parse(row.record_json) as Score4Record : null;
+			},
+			save: (key, record, now) => this.ctx.storage.transactionSync(() =>
+				saveScore4RecordWithStats(this.ctx.storage.sql, key, record, now)),
+			keys: () => this.ctx.storage.sql.exec<{ session_key: string }>(
+				"SELECT session_key FROM score4_sessions",
+			).toArray().map((row) => row.session_key),
+			connections: () => Array.from(this.getConnections<PlayerConnectionState>(), (connection) =>
+				this.score4Connection(connection)),
+			now: Date.now,
+		});
+	}
+
+	score4Connection(connection: Connection<PlayerConnectionState>) {
+		const seat = connection.state?.score4 ?? null;
+		return {
+			seat,
+			mode: seat?.mode ?? null,
+			send: (message: Message) => connection.send(JSON.stringify(message)),
+		};
+	}
+
+	async joinScore4(
+		connection: Connection<PlayerConnectionState>,
+		token: string,
+		spectatorId: string,
+		mode: Score4Mode,
+	) {
+		if (mode !== "solo" && mode !== "duel") {
+			connection.send(JSON.stringify({ type: "score4-error", reason: "Invalid game mode." } satisfies Message));
+			return;
+		}
+		const identity = parsePlayroomTokenIdentity(token);
+		const access = identity
+			? await verifyPlayroomTokenAccessWithDataConnect(token, this.env as AuthEnv, spectatorId)
+			: null;
+		if (!identity || !access?.ok || identity.game.toLowerCase() !== "score4") {
+			connection.send(JSON.stringify({ type: "score4-error", reason: "Your seat could not be verified." } satisfies Message));
+			return;
+		}
+		const session = this.loadUsersSession(identity.playroomSessionId);
+		if (mode === "solo" && session?.playerOneUserId && session.playerTwoUserId) return;
+		const seat = {
+			userId: this.normalizeUserId(identity.userId),
+			playroomSessionId: identity.playroomSessionId,
+			role: identity.role,
+			mode,
+		};
+		connection.setState({ ...(connection.state ?? seat), score4: seat });
+		await this.scheduleNineTailsAlarm(true);
+		if (mode === "duel" && seat.role !== PlayroomTokenRole.SPECTATOR) {
+			this.score4Host().abandonSolo(seat.playroomSessionId);
+		}
+		this.score4Host().join(this.score4Connection(connection), mode);
+		await this.scheduleNineTailsAlarm();
+	}
+
+	async joinNineTails(
+		connection: Connection<PlayerConnectionState>,
+		token: string,
+		spectatorId: string,
+	) {
+		// Hands are private, so the seat comes from a verified token, never from client claims.
+		const identity = parsePlayroomTokenIdentity(token);
+		const access = identity
+			? await verifyPlayroomTokenAccessWithDataConnect(token, this.env as AuthEnv, spectatorId)
+			: null;
+		if (!identity || !access?.ok || identity.game.toLowerCase() !== "ninetails") {
+			connection.send(
+				JSON.stringify({
+					type: "ninetails-error",
+					reason: "Your seat could not be verified.",
+				} satisfies Message),
+			);
+			return;
+		}
+
+		const seat: NineTailsSeat = {
+			userId: this.normalizeUserId(identity.userId),
+			playroomSessionId: identity.playroomSessionId,
+			role: identity.role,
+		};
+		connection.setState({ ...(connection.state ?? seat), nineTails: seat });
+		await this.scheduleNineTailsAlarm(true);
+		if (seat.role !== PlayroomTokenRole.SPECTATOR) this.nineTailsSoloHost().abandon(seat.playroomSessionId);
+		this.nineTailsHost().join(this.nineTailsConnection(connection));
+		await this.scheduleNineTailsAlarm();
+	}
+
+	scheduleNineTailsAlarm(recovery = false): Promise<void> {
+		const update = this.alarmUpdate.then(async () => {
+			const now = Date.now();
+			const gameDeadlines = [
+				this.nineTailsHost().nextDeadline(),
+				this.nineTailsSoloHost().nextDeadline(),
+				this.score4Host().nextBotDeadline(),
+			].filter((deadline): deadline is number => deadline !== null);
+			const next = nextGameStatAwareAlarm(
+				gameDeadlines.length ? Math.min(...gameDeadlines) : null,
+				nextGameStatOutboxDeadline(this.ctx.storage.sql),
+				now,
+				recovery,
+			);
+			const existing = await this.ctx.storage.getAlarm();
+			if (next !== null && (existing === null || next < existing)) {
+				await this.ctx.storage.setAlarm(next);
+			}
+		});
+		this.alarmUpdate = update.catch((error: unknown) => {
+			console.error("[game-statistics] Failed to schedule recovery alarm", error);
+		});
+		return update;
+	}
+
+	async onAlarm() {
+		const deadline = this.nineTailsHost().nextDeadline();
+		const soloDeadline = this.nineTailsSoloHost().nextDeadline();
+		const score4Deadline = this.score4Host().nextBotDeadline();
+		const outboxDeadline = nextGameStatOutboxDeadline(this.ctx.storage.sql);
+		if ((outboxDeadline !== null && outboxDeadline <= Date.now()) ||
+			(deadline !== null && deadline <= Date.now() && this.hasTrackedGameMatches()) ||
+			(soloDeadline !== null && soloDeadline <= Date.now()) ||
+			(score4Deadline !== null && score4Deadline <= Date.now())) {
+			await this.scheduleNineTailsAlarm(true);
+		}
+		this.nineTailsHost().handleTimeouts();
+		this.nineTailsSoloHost().handleDeadlines();
+		this.score4Host().handleBotMoves();
+		if (!this.statsFlush) {
+			this.statsFlush = flushGameStatOutbox(
+				this.ctx.storage.sql,
+				(event) => writeGameStatEvent(event, this.env as AuthEnv),
+				Date.now,
+				(key, error) => console.error("[game-statistics] Event delivery failed", key, error),
+			);
+		}
+		const pending = this.statsFlush;
+		try {
+			await pending;
+		} finally {
+			if (this.statsFlush === pending) this.statsFlush = null;
+		}
+		await this.scheduleNineTailsAlarm();
 	}
 
 	onConnect(connection: Connection, ctx: ConnectionContext) {
@@ -1426,6 +1713,7 @@ export class Chat extends Server<Env> {
 		const parsed = JSON.parse(message as string) as Message;
 		if (parsed.type === "playroom-users-register") {
 			connection.setState({
+				...connection.state,
 				userId: this.normalizeUserId(parsed.userId),
 				playroomSessionId: parsed.playroomSessionId,
 				role: parsed.role,
@@ -1651,6 +1939,66 @@ export class Chat extends Server<Env> {
 			}
 			this.broadcastUsersSync(parsed.playroomSessionId);
 			return;
+		}
+
+		if (parsed.type === "ninetails-join") {
+			return this.joinNineTails(connection, parsed.token, parsed.spectatorId);
+		}
+
+		if (parsed.type === "ninetails-solo-join") {
+			return this.joinNineTailsSolo(connection, parsed.token, parsed.spectatorId);
+		}
+
+		if (parsed.type === "ninetails-solo-action" || parsed.type === "ninetails-solo-rematch") {
+			return (async () => {
+				if (!connection.state?.nineTailsSolo) {
+					connection.send(JSON.stringify({ type: "ninetails-error", reason: "Your seat is not verified." } satisfies Message));
+					return;
+				}
+				await this.scheduleNineTailsAlarm(true);
+				if (parsed.type === "ninetails-solo-action") {
+					this.nineTailsSoloHost().act(this.nineTailsSoloConnection(connection), parsed);
+				} else {
+					this.nineTailsSoloHost().rematch(this.nineTailsSoloConnection(connection), parsed.matchId);
+				}
+				await this.scheduleNineTailsAlarm();
+			})();
+		}
+
+		if (parsed.type === "score4-join") {
+			return this.joinScore4(connection, parsed.token, parsed.spectatorId, parsed.mode);
+		}
+
+		if (parsed.type === "score4-move" || parsed.type === "score4-rematch") {
+			return (async () => {
+				if (!connection.state?.score4) {
+					connection.send(JSON.stringify({ type: "score4-error", reason: "Your seat is not verified." } satisfies Message));
+					return;
+				}
+				await this.scheduleNineTailsAlarm(true);
+				if (parsed.type === "score4-move") {
+					this.score4Host().move(this.score4Connection(connection), parsed.mode, parsed.matchId, parsed.revision, parsed.column);
+				} else {
+					this.score4Host().rematch(this.score4Connection(connection), parsed.mode, parsed.matchId);
+				}
+				await this.scheduleNineTailsAlarm();
+			})();
+		}
+
+		if (parsed.type === "ninetails-action") {
+			return (async () => {
+				if (this.hasTrackedGameMatches()) await this.scheduleNineTailsAlarm(true);
+				this.nineTailsHost().act(this.nineTailsConnection(connection), parsed);
+				await this.scheduleNineTailsAlarm();
+			})();
+		}
+
+		if (parsed.type === "ninetails-rematch") {
+			return (async () => {
+				await this.scheduleNineTailsAlarm(true);
+				this.nineTailsHost().rematch(this.nineTailsConnection(connection), parsed.matchId);
+				await this.scheduleNineTailsAlarm();
+			})();
 		}
 
 		if (parsed.type === "add" || parsed.type === "update") {

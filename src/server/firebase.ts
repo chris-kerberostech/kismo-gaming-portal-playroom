@@ -53,6 +53,7 @@ type ParsedPlayroomTokenClaims = {
 
 export type ParsedPlayroomTokenIdentity = {
 	role: PlayroomRole;
+	game: string;
 	playroomSessionId: string;
 	userId: string;
 };
@@ -139,6 +140,7 @@ let webApp: FirebaseApp | null = null;
 let webAuth: Auth | null = null;
 let dataConnect: DataConnect | null = null;
 let dataConnectAuthPromise: Promise<UserCredential> | null = null;
+let gameStatsAuthPromise: Promise<UserCredential> | null = null;
 
 function readEnv(name: keyof FirebaseEnv, env?: FirebaseEnv): string | undefined {
 	const fromEnv = env?.[name];
@@ -270,6 +272,25 @@ export async function ensureDataConnectAuth(env?: FirebaseEnv): Promise<UserCred
 			.then((token) => signInWithCustomToken(webAuth, token));
 	}
 	return dataConnectAuthPromise;
+}
+
+export async function getGameStatsDataConnect(env?: FirebaseEnv): Promise<DataConnect> {
+	const { adminAuth } = ensureAdminClients(env);
+	const { webApp: defaultApp } = ensureWebClients(env);
+	const app = getApps().find((candidate) => candidate.name === "playroom-game-stats")
+		?? initializeApp(defaultApp.options, "playroom-game-stats");
+	const auth = getAuth(app);
+	if (!gameStatsAuthPromise) {
+		gameStatsAuthPromise = adminAuth
+			.createCustomToken("playroom-stats-writer")
+			.then((token) => signInWithCustomToken(auth, token))
+			.catch((error: unknown) => {
+				gameStatsAuthPromise = null;
+				throw error;
+			});
+	}
+	await gameStatsAuthPromise;
+	return getDataConnect(app, connectorConfig);
 }
 
 function base64UrlToUint8Array(input: string): Uint8Array {
@@ -528,6 +549,7 @@ export function parsePlayroomTokenIdentity(token: string): ParsedPlayroomTokenId
 	if (!claims) return null;
 	return {
 		role: claims.role,
+		game: claims.game,
 		playroomSessionId: claims.playroomSessionId,
 		userId: claims.userId,
 	};

@@ -15,7 +15,6 @@ import { Button } from "@mantine/core";
 import { useUserContext } from "../contexts/UserContext";
 import { COLOR_PLAYER, COLOR_KISMO, VOICE_VOL } from "../Constants";
 import NewGameAlert from "../components/score4/NewGameAlert";
-import { debugLog } from "../debugLog";
 
 
 // ---- Quotes ----
@@ -200,6 +199,9 @@ function parseUserIdFromToken(token) {
 
 // ===== Component =====
 export default function Score4SinglePlayer({
+    record = null,
+    onMove,
+    onRematch,
     initialSparks = 0,
     initialGamingScore = 0,
     onUserGamingScoreChange = null,
@@ -234,11 +236,17 @@ export default function Score4SinglePlayer({
 
 
     // ---------- GAME ----------
-    const [board, setBoard] = useState(emptyBoard());
-    const [currentPlayer, setCurrentPlayer] = useState(COLOR_PLAYER);
-    const [gameOver, setGameOver] = useState(false);
+    const game = record?.game ?? null;
+    const board = game
+        ? game.board.map((row) => row.map((cell) =>
+            cell === "player_one" ? COLOR_PLAYER : cell === "player_two" ? COLOR_KISMO : null))
+        : emptyBoard();
+    const currentPlayer = game?.turn === "player_two" ? COLOR_KISMO : COLOR_PLAYER;
+    const gameOver = game ? game.status !== "playing" : false;
+    const isKismoMoving = game?.turn === "player_two" && !gameOver;
+    const [movePending, setMovePending] = useState(false);
+    const previousGameRef = useRef(null);
     const [quote, setQuote] = useState("");
-    const [isKismoMoving, setIsKismoMoving] = useState(false);
     const [avatarState, setAvatarState] = useState("teasing");
     const [playerWins, setPlayerWins] = useState(0);
     const [kismoWins, setKismoWins] = useState(0);
@@ -363,182 +371,74 @@ export default function Score4SinglePlayer({
         }
     };
 
-    // ---------- Player move ----------
-    const handleMove = (col) => {
-        if (gameOver || isKismoMoving || currentPlayer !== COLOR_PLAYER) return;
+    useEffect(() => {
+        const previous = previousGameRef.current;
+        previousGameRef.current = game;
+        setMovePending(false);
+        if (!game || !previous || previous.id !== game.id || previous.revision === game.revision) return;
 
-        // πριν από την κίνηση του χρήστη: είχε ο Kismo άμεση νίκη;
-        const kismoCouldWin = hasImmediateWin(board, COLOR_KISMO).win;
-
-        const row = [...board].reverse().findIndex((r) => !r[col]);
-        if (row === -1) return;
-        const actualRow = 5 - row;
-        const newBoard = board.map((r) => [...r]);
-        newBoard[actualRow][col] = COLOR_PLAYER;
-        setBoard(newBoard);
-
-        // base click
-        if (userSoundRef.current) {
-            userSoundRef.current.currentTime = 0;
-            userSoundRef.current.play();
+        const movedBy = previous.turn;
+        const sound = movedBy === "player_one" ? userSoundRef.current : kismoSoundRef.current;
+        if (sound) {
+            sound.currentTime = 0;
+            void sound.play();
         }
-
-        // ο χρήστης μόλις μας μπλόκαρε;
-        const kismoStillWins = hasImmediateWin(newBoard, COLOR_KISMO).win;
-        if (kismoCouldWin && !kismoStillWins) {
-            maybePlay(vBlockedByUserRef, 0.18);
-        } else {
-            // τυχαία μέσα στο παιχνίδι (σπάνια)
-            const empties = newBoard.flat().filter((c) => !c).length;
-            const late = empties <= 16; // πιο προχωρημένο
+        const previousBoard = previous.board.map((row) => row.map((cell) =>
+            cell === "player_one" ? COLOR_PLAYER : cell === "player_two" ? COLOR_KISMO : null));
+        const threatened = movedBy === "player_one" ? COLOR_KISMO : COLOR_PLAYER;
+        if (hasImmediateWin(previousBoard, threatened).win && !hasImmediateWin(board, threatened).win) {
+            maybePlay(movedBy === "player_one" ? vBlockedByUserRef : vBlockUserRef, 0.18);
+        } else if (movedBy === "player_one") {
+            const late = board.flat().filter((cell) => !cell).length <= 16;
             maybePlay(late ? vDuring2Ref : vDuring1Ref, late ? 0.12 : 0.08);
         }
-
-        // νίκη παίκτη
-        if (checkWinner(newBoard, COLOR_PLAYER)) {
-            setGameOver(true);
-            setQuote(victoryQuotes[Math.floor(Math.random() * victoryQuotes.length)]);
-            setAvatarState("sad");
-            setPlayerWins((w) => w + 1);
-
+        if (game.status === "playing") {
+            setQuote(starterQuotes[Math.floor(Math.random() * starterQuotes.length)]);
+            setAvatarState("teasing");
+            return;
+        }
+        if (previous.status !== "playing") return;
+        const type = game.status === "draw" ? "draw" : game.winner === "player_one" ? "victory" : "defeat";
+        const quotes = type === "victory" ? victoryQuotes : type === "defeat" ? defeatQuotes : tieQuotes;
+        setQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+        setAvatarState(type === "victory" ? "sad" : type === "defeat" ? "satisfied" : "suspicious");
+        setBanner({ show: true, type });
+        setTimeout(() => setBanner({ show: false, type: "" }), 1800);
+        if (type === "victory") {
+            setPlayerWins((wins) => wins + 1);
             const reward = raiseBetMode ? 2 : 1;
             setTimeout(() => {
                 setSessionGamingScore((score) => score + reward);
                 onUserGamingScoreChange?.(reward);
             }, 400);
-
-            setBanner({ show: true, type: "victory" });
-            setTimeout(() => setBanner({ show: false, type: "" }), 1800);
-
-            maybePlay(vLostRef, 0.35); // η φωνή του Kismo όταν χάνει
-
-            if (playerWins + 1 === 5 && !raiseBetMode) {
-                setTimeout(() => setShowRaiseBet(true), 1200);
-            }
-            return;
+            maybePlay(vLostRef, 0.35);
+            if (playerWins + 1 === 5 && !raiseBetMode) setTimeout(() => setShowRaiseBet(true), 1200);
+        } else if (type === "defeat") {
+            setKismoWins((wins) => wins + 1);
+            setTimeout(() => {
+                setSessionGamingScore((score) => Math.max(0, score - 1));
+                onUserGamingScoreChange?.(-1);
+            }, 400);
+            if (navigator.vibrate) navigator.vibrate(180);
+            maybePlay(vWinRef, 0.35);
         }
+    }, [game, starterQuotes, victoryQuotes, defeatQuotes, tieQuotes, playerWins, raiseBetMode, onUserGamingScoreChange]);
 
-        // ισοπαλία
-        if (newBoard.flat().every((cell) => cell)) {
-            setGameOver(true);
-            setQuote(tieQuotes[Math.floor(Math.random() * tieQuotes.length)]);
-            setAvatarState("suspicious");
-            setBanner({ show: true, type: "draw" });
-            setTimeout(() => setBanner({ show: false, type: "" }), 1800);
-            return;
-        }
-
-        setCurrentPlayer(COLOR_KISMO);
-        setQuote(starterQuotes[Math.floor(Math.random() * starterQuotes.length)]);
-        setAvatarState("teasing");
+    const handleMove = (column) => {
+        if (!game || !record?.startedAt || gameOver || isKismoMoving || movePending ||
+            game.board[0]?.[column] !== null) return;
+        setMovePending(true);
+        onMove(game.id, game.revision, column);
     };
 
-    // ---------- Kismo AI ----------
-    useEffect(() => {
-        if (currentPlayer !== COLOR_KISMO || gameOver) return;
-        setIsKismoMoving(true);
-
-        const timeout = setTimeout(() => {
-            const availableCols = getAvailableColumns(board);
-
-            // πριν από την κίνηση του Kismo: είχε ο χρήστης άμεση νίκη;
-            const userCouldWin = hasImmediateWin(board, COLOR_PLAYER);
-
-            let bestScore = -Infinity;
-            let bestCols = [];
-            for (let col of availableCols) {
-                const afterK = simulateMove(board, col, COLOR_KISMO);
-                if (!afterK) continue;
-
-                if (checkWinner(afterK, COLOR_KISMO)) {
-                    bestCols = [col];
-                    break;
-                }
-
-                const playerMoves = getAvailableColumns(afterK);
-                let worst = Infinity;
-                for (let pCol of playerMoves) {
-                    const afterP = simulateMove(afterK, pCol, COLOR_PLAYER);
-                    if (!afterP) continue;
-                    if (checkWinner(afterP, COLOR_PLAYER)) {
-                        worst = -100;
-                        break;
-                    }
-                }
-                if (worst !== -100) worst = 0;
-
-                if (worst > bestScore) {
-                    bestScore = worst;
-                    bestCols = [col];
-                } else if (worst === bestScore) {
-                    bestCols.push(col);
-                }
-            }
-
-            const chosenCol =
-                bestCols.length > 0
-                    ? bestCols[Math.floor(Math.random() * bestCols.length)]
-                    : availableCols[Math.floor(Math.random() * availableCols.length)];
-
-            const row = [...board].reverse().findIndex((r) => !r[chosenCol]);
-            if (row === -1) return;
-            const actualRow = 5 - row;
-            const newBoard = board.map((r) => [...r]);
-            newBoard[actualRow][chosenCol] = COLOR_KISMO;
-            setBoard(newBoard);
-
-            // base click
-            if (kismoSoundRef.current) {
-                kismoSoundRef.current.currentTime = 0;
-                kismoSoundRef.current.play();
-            }
-
-            // Ο Kismo μόλις μπλόκαρε άμεση νίκη του χρήστη;
-            const userStillWins = hasImmediateWin(newBoard, COLOR_PLAYER).win;
-            if (userCouldWin.win && !userStillWins) {
-                maybePlay(vBlockUserRef, 0.18);
-            }
-
-            // έλεγχε καταστάσεις
-            if (checkWinner(newBoard, COLOR_KISMO)) {
-                setGameOver(true);
-                setQuote(defeatQuotes[Math.floor(Math.random() * defeatQuotes.length)]);
-                setAvatarState("satisfied");
-                setKismoWins((w) => w + 1);
-
-                setTimeout(() => {
-                    setSessionGamingScore((score) => Math.max(0, score - 1));
-                    onUserGamingScoreChange?.(-1);
-                }, 400);
-
-                setBanner({ show: true, type: "defeat" });
-                setTimeout(() => setBanner({ show: false, type: "" }), 1800);
-                if (navigator.vibrate) navigator.vibrate(180);
-
-                maybePlay(vWinRef, 0.35); // φωνή όταν κερδίζει
-
-                setIsKismoMoving(false);
-                return;
-            }
-
-            if (newBoard.flat().every((cell) => cell)) {
-                setGameOver(true);
-                setQuote(tieQuotes[Math.floor(Math.random() * tieQuotes.length)]);
-                setAvatarState("suspicious");
-                setBanner({ show: true, type: "draw" });
-                setTimeout(() => setBanner({ show: false, type: "" }), 1800);
-                setIsKismoMoving(false);
-                return;
-            }
-
-            setCurrentPlayer(COLOR_PLAYER);
-            setQuote(starterQuotes[Math.floor(Math.random() * starterQuotes.length)]);
-            setAvatarState("teasing");
-            setIsKismoMoving(false);
-        }, 900);
-
-        return () => clearTimeout(timeout);
-    }, [currentPlayer, board, gameOver, playerWins, raiseBetMode, onUserGamingScoreChange]);
+    const startNewGame = () => {
+        if (!game) return;
+        onRematch(game.id);
+        setQuote(starterQuotes[0]);
+        setAvatarState("teasing");
+        setBanner({ show: false, type: "" });
+        setShowNewGamePopup(false);
+    };
 
     // ---------- MAIN UI ----------
     return (
@@ -682,15 +582,7 @@ export default function Score4SinglePlayer({
             {/* New Game — does not reset the accumulated gaming score */}
             {showNewGamePopup && (
                 <NewGameAlert isOpen={true}
-                    onNewGamePressed={() => {
-                        setBoard(emptyBoard());
-                        setGameOver(false);
-                        setCurrentPlayer(COLOR_PLAYER);
-                        setQuote(starterQuotes[0]);
-                        setAvatarState("teasing");
-                        setBanner({ show: false, type: "" });
-                        setShowNewGamePopup(false);
-                    }}
+                    onNewGamePressed={startNewGame}
                     onStartOverPressed={() => {
                         setShowNewGamePopup(false);
                     }} />
@@ -733,15 +625,7 @@ export default function Score4SinglePlayer({
                             margin: "2rem auto",
                             display: "block",
                         }}
-                        onClick={() => {
-                            setBoard(emptyBoard());
-                            setGameOver(false);
-                            setCurrentPlayer(COLOR_PLAYER);
-                            setQuote(starterQuotes[0]);
-                            setAvatarState("teasing");
-                            setBanner({ show: false, type: "" });
-                            setShowNewGamePopup(false);
-                        }}
+                        onClick={startNewGame}
                     >
                         {t('newgame')}
                     </Button>
